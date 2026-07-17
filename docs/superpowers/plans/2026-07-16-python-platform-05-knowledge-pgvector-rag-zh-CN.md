@@ -2,11 +2,11 @@
 
 > **面向智能体执行者：** 必须使用 `superpowers:subagent-driven-development`（推荐）或 `superpowers:executing-plans`，逐项执行本计划。步骤使用复选框（`- [ ]`）语法跟踪。
 
-**目标：** 使用 Python 原生 SQLAlchemy/pgvector 实现知识库摄取、版本化向量发布、检索、RAG SSE 会话和 Vue 知识库界面。
+**目标：** 使用 Python 原生 SQLAlchemy/pgvector 实现知识库摄取、版本化向量发布、检索、RAG SSE 会话和 React 知识库界面。
 
 **架构：** 知识文档通过 Celery + LangGraph 异步解析、切块和 Embedding；pending chunks 全部成功后原子 promote。Web 进程负责权限过滤、检索和可取消的 SSE 生成，PostgreSQL 保存消息、引用和完成状态。
 
-**技术栈：** pgvector-python、SQLAlchemy 2、Alembic、LangChain Documents/Embeddings、LangGraph、Celery、SSE-Starlette、Vue 3、Pinia、Element Plus、Vitest、Playwright。
+**技术栈：** pgvector-python、SQLAlchemy 2、Alembic、LangChain Documents/Embeddings、LangGraph、Celery、SSE-Starlette、React 18、React hooks and Context、React Virtuoso、react-markdown、Tailwind CSS、lucide-react、Vitest、Playwright。
 
 **总计划：** [Python 简历分析与模拟面试平台](./2026-07-16-python-resume-interview-platform-zh-CN.md)
 
@@ -79,7 +79,7 @@ git commit -m "feat: add versioned pgvector ingestion"
 
 ---
 
-### 任务 16：实现知识库管理 API 与 Vue UI
+### 任务 16：实现知识库管理 API 与 React UI
 
 **文件：**
 - 新建： `python-backend/src/interview_guide/modules/knowledge_base/schemas.py`
@@ -90,11 +90,11 @@ git commit -m "feat: add versioned pgvector ingestion"
 - 新建： `frontend/src/modules/knowledge/api.ts`
 - 新建： `frontend/src/modules/knowledge/store.ts`
 - 新建： `frontend/src/modules/knowledge/types.ts`
-- 新建： `frontend/src/views/KnowledgeBaseListView.vue`
-- 新建： `frontend/src/views/KnowledgeBaseDetailView.vue`
-- 新建： `frontend/src/modules/knowledge/components/KnowledgeUploader.vue`
-- 新建： `frontend/src/modules/knowledge/components/DocumentTable.vue`
-- 新建： `frontend/src/modules/knowledge/components/IngestionProgress.vue`
+- 新建： `frontend/src/pages/KnowledgeBaseListPage.tsx`
+- 新建： `frontend/src/pages/KnowledgeBaseDetailPage.tsx`
+- 新建： `frontend/src/modules/knowledge/components/KnowledgeUploader.tsx`
+- 新建： `frontend/src/modules/knowledge/components/DocumentTable.tsx`
+- 新建： `frontend/src/modules/knowledge/components/IngestionProgress.tsx`
 - 新建： `frontend/src/modules/knowledge/__tests__/knowledge.spec.ts`
 - 新建： `frontend/tests/e2e/knowledge-base.spec.ts`
 - 修改： `python-backend/src/interview_guide/api/router.py`
@@ -110,19 +110,19 @@ git commit -m "feat: add versioned pgvector ingestion"
 
 验证清理操作以幂等方式删除文档、S3 对象、pending/active 向量、RAG 选择关联和 checkpoint。活动对话消息保留引用快照，但不保留指向已删除 chunk 的活动外键。
 
-- [ ] **步骤 3：编写失败的 Vue 与 E2E 测试**
+- [ ] **步骤 3：编写失败的 React 与 E2E 测试**
 
 测试多文件上传、逐文档进度、失败重试、过滤、统计、重新索引和删除确认。Playwright 在摄取过程中刷新，并从 API 恢复进度。
 
-- [ ] **步骤 4：实现 Service、路由与 Vue 模块**
+- [ ] **步骤 4：实现 Service、路由与 React 模块**
 
-每次 Repository 调用都包含所有者 ID。API 为摄取和清理返回 JobRef。UI 只轮询可见的活动任务，在后台标签页暂停轮询，且绝不把本地 Pinia 状态视为权威来源。
+每次 Repository 调用都包含所有者 ID。API 为摄取和清理返回 JobRef。UI 只轮询可见的活动任务，在后台标签页暂停轮询，且绝不把本地 React hooks and Context 状态视为权威来源。
 
 - [ ] **步骤 5：验证知识库管理功能**
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_knowledge_base_api.py tests/integration/test_knowledge_cleanup.py tests/integration/test_knowledge_ingestion.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/knowledge && npx playwright test tests/e2e/knowledge-base.spec.ts
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/knowledge && pnpm exec playwright test tests/e2e/knowledge-base.spec.ts
 ```
 
 预期：通过。
@@ -130,13 +130,13 @@ cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit
 - [ ] **步骤 6：提交知识库管理功能**
 
 ```bash
-git add python-backend/src/interview_guide/modules/knowledge_base python-backend/tests frontend/src/modules/knowledge frontend/src/views/KnowledgeBaseListView.vue frontend/src/views/KnowledgeBaseDetailView.vue frontend/tests/e2e/knowledge-base.spec.ts frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/knowledge_base python-backend/tests frontend/src/modules/knowledge frontend/src/pages/KnowledgeBaseListPage.tsx frontend/src/pages/KnowledgeBaseDetailPage.tsx frontend/tests/e2e/knowledge-base.spec.ts frontend/src/api/generated.ts
 git commit -m "feat: add knowledge base management"
 ```
 
 ---
 
-### 任务 17：实现 RAG 会话、类型化 SSE 与 Vue 对话
+### 任务 17：实现 RAG 会话、类型化 SSE 与 React 对话
 
 **文件：**
 - 新建： `python-backend/src/interview_guide/modules/knowledge_base/rag_graph.py`
@@ -151,11 +151,11 @@ git commit -m "feat: add knowledge base management"
 - 新建： `frontend/src/modules/rag/api.ts`
 - 新建： `frontend/src/modules/rag/store.ts`
 - 新建： `frontend/src/modules/rag/types.ts`
-- 新建： `frontend/src/views/RagChatView.vue`
-- 新建： `frontend/src/modules/rag/components/ChatSessionList.vue`
-- 新建： `frontend/src/modules/rag/components/ChatComposer.vue`
-- 新建： `frontend/src/modules/rag/components/StreamingAnswer.vue`
-- 新建： `frontend/src/modules/rag/components/CitationList.vue`
+- 新建： `frontend/src/pages/RagChatPage.tsx`
+- 新建： `frontend/src/modules/rag/components/ChatSessionList.tsx`
+- 新建： `frontend/src/modules/rag/components/ChatComposer.tsx`
+- 新建： `frontend/src/modules/rag/components/StreamingAnswer.tsx`
+- 新建： `frontend/src/modules/rag/components/CitationList.tsx`
 - 新建： `frontend/src/modules/rag/__tests__/stream.spec.ts`
 - 新建： `frontend/tests/e2e/rag-chat.spec.ts`
 - 修改： `python-backend/src/interview_guide/api/router.py`
@@ -176,7 +176,7 @@ git commit -m "feat: add knowledge base management"
 
 断开连接/AbortSignal 会取消生成、关闭模型迭代器，并把助手消息标记为 `PARTIAL`。内容发送后的错误产生 SSE error，而不是修改 HTTP 状态。重试创建一条关联失败尝试的新助手消息。
 
-- [ ] **步骤 4：编写失败的 Vue 流测试**
+- [ ] **步骤 4：编写失败的 React 流测试**
 
 以单字节和任意分块方式输入共享 fixture。验证内容聚合、事件 ID 去重、引用渲染、取消、重试，以及浏览器刷新后加载已持久化的部分消息。
 
@@ -184,15 +184,15 @@ git commit -m "feat: add knowledge base management"
 
 检索或流式传输期间不得持有 AsyncSession 事务。先持久化用户消息和占位助手消息。使用 `thread_id=rag:{session_id}`。通过 `request.is_disconnected()` 和生成器取消来停止上游工作。
 
-- [ ] **步骤 6：实现 Vue 对话界面**
+- [ ] **步骤 6：实现 React 对话界面**
 
-使用原生 Fetch/ReadableStream，而不是 EventSource，因为流请求是带 JSON 请求体的 POST。流状态保存在 Pinia store 中，但导航/刷新时从 API 恢复权威消息。
+使用原生 Fetch/ReadableStream，而不是 EventSource，因为流请求是带 JSON 请求体的 POST。流状态保存在 React hooks and Context state 中，但导航/刷新时从 API 恢复权威消息。
 
 - [ ] **步骤 7：端到端验证 RAG**
 
 ```bash
 cd python-backend && uv run pytest tests/contract/test_rag_sse.py tests/integration/test_rag_graph.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/rag src/api && npx playwright test tests/e2e/rag-chat.spec.ts
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/rag src/api && pnpm exec playwright test tests/e2e/rag-chat.spec.ts
 ```
 
 预期：通过。
@@ -200,6 +200,6 @@ cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit
 - [ ] **步骤 8：提交 RAG 功能**
 
 ```bash
-git add python-backend/src/interview_guide/modules/knowledge_base python-backend/src/interview_guide/resources/prompts python-backend/tests frontend/src/modules/rag frontend/src/views/RagChatView.vue frontend/tests/e2e/rag-chat.spec.ts frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/knowledge_base python-backend/src/interview_guide/resources/prompts python-backend/tests frontend/src/modules/rag frontend/src/pages/RagChatPage.tsx frontend/tests/e2e/rag-chat.spec.ts frontend/src/api/generated.ts
 git commit -m "feat: add streaming RAG chat"
 ```

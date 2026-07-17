@@ -2,11 +2,11 @@
 
 > **面向智能体执行者：** 必须使用 `superpowers:subagent-driven-development`（推荐）或 `superpowers:executing-plans`，逐项执行本计划。步骤使用复选框（`- [ ]`）语法跟踪。
 
-**目标：** 实现面试日程和 LLM Provider 的 FastAPI 接口与 Vue 管理页面。
+**目标：** 实现面试日程和 LLM Provider 的 FastAPI 接口与 React 管理页面。
 
-**架构：** Router 处理 HTTP 与依赖注入，Service 管理事务和业务状态，Repository 负责带所有权的数据访问。Vue 使用 generated API client、Pinia 和 Element Plus 构建管理界面。
+**架构：** Router 处理 HTTP 与依赖注入，Service 管理事务和业务状态，Repository 负责带所有权的数据访问。React 使用 generated API client、React hooks and Context 和 Tailwind CSS、lucide-react 构建管理界面。
 
-**技术栈：** FastAPI、SQLAlchemy async、Pydantic、cryptography、Vue 3、Pinia、Element Plus、Vitest、Playwright。
+**技术栈：** FastAPI、SQLAlchemy async、Pydantic、cryptography、React 18、React hooks and Context、React Big Calendar、Tailwind CSS、lucide-react、Vitest、Playwright。
 
 **总计划：** [Python 简历分析与模拟面试平台](./2026-07-16-python-resume-interview-platform-zh-CN.md)
 
@@ -20,7 +20,7 @@
 
 ---
 
-### 任务 10：实现面试日程 API 与 Vue 日历
+### 任务 10：实现面试日程 API 与 React 日历
 
 **文件：**
 - 新建： `python-backend/src/interview_guide/modules/interview_schedule/schemas.py`
@@ -30,23 +30,23 @@
 - 新建： `frontend/src/modules/schedule/api.ts`
 - 新建： `frontend/src/modules/schedule/store.ts`
 - 新建： `frontend/src/modules/schedule/types.ts`
-- 新建： `frontend/src/views/ScheduleView.vue`
-- 新建： `frontend/src/modules/schedule/components/ScheduleCalendar.vue`
-- 新建： `frontend/src/modules/schedule/components/ScheduleForm.vue`
+- 新建： `frontend/src/pages/SchedulePage.tsx`
+- 新建： `frontend/src/modules/schedule/components/ScheduleCalendar.tsx`
+- 新建： `frontend/src/modules/schedule/components/ScheduleForm.tsx`
 - 新建： `frontend/src/modules/schedule/__tests__/schedule.spec.ts`
 - 新建： `frontend/tests/e2e/schedule.spec.ts`
 - 修改： `python-backend/src/interview_guide/api/router.py`
-- 修改： `frontend/src/router/index.ts`
+- 修改： `frontend/src/constants/routes.ts`
 
 **接口：**
 - 产出： `/api/schedules` CRUD, paginated list and status transition endpoints.
-- 产出：API 使用 UTC ISO 时间戳，Vue 按用户时区展示。
+- 产出：API 使用 UTC ISO 时间戳，React 按用户时区展示。
 
 - [ ] **步骤 1：编写失败的日程 API 测试**
 
 覆盖创建、详情、cursor/limit 列表、基于 version 的乐观更新、删除、所有权、无效时区、开始时间早于结束时间，以及 `PENDING -> COMPLETED|CANCELLED` 状态转换。过期 version 返回 409。
 
-- [ ] **步骤 2：编写失败的 Vue 组件与 E2E 测试**
+- [ ] **步骤 2：编写失败的 React 组件与 E2E 测试**
 
 测试日历加载、时区转换、创建/编辑校验、冲突刷新和状态徽标。Playwright 创建并编辑日程，然后将其标记为完成。
 
@@ -54,12 +54,12 @@
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_schedule_api.py -v
-cd ../frontend && npm run test:unit -- --run src/modules/schedule
+cd ../frontend && pnpm run test:unit -- --run src/modules/schedule
 ```
 
 预期：出现 404 或导入失败。
 
-- [ ] **步骤 4：实现 Service、路由与 Vue 模块**
+- [ ] **步骤 4：实现 Service、路由与 React 模块**
 
 Service 方法管理短事务并比较提交的 `version`。时间戳以 UTC 持久化。前端存储 ISO UTC，使用 `Intl.DateTimeFormat` 格式化，并单独发送浏览器 IANA 时区。
 
@@ -67,7 +67,7 @@ Service 方法管理短事务并比较提交的 `version`。时间戳以 UTC 持
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_schedule_api.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/schedule && npx playwright test tests/e2e/schedule.spec.ts
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/schedule && pnpm exec playwright test tests/e2e/schedule.spec.ts
 ```
 
 预期：通过。
@@ -75,13 +75,13 @@ cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit
 - [ ] **步骤 6：提交日程功能**
 
 ```bash
-git add python-backend/src/interview_guide/modules/interview_schedule python-backend/src/interview_guide/api/router.py python-backend/tests/api/test_schedule_api.py frontend/src/modules/schedule frontend/src/views/ScheduleView.vue frontend/src/router frontend/tests/e2e/schedule.spec.ts frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/interview_schedule python-backend/src/interview_guide/api/router.py python-backend/tests/api/test_schedule_api.py frontend/src/modules/schedule frontend/src/pages/SchedulePage.tsx frontend/src/constants frontend/tests/e2e/schedule.spec.ts frontend/src/api/generated.ts
 git commit -m "feat: add interview schedule management"
 ```
 
 ---
 
-### 任务 11：实现 Provider API、连通性测试与 Vue 设置页
+### 任务 11：实现 Provider API、连通性测试与 React 设置页
 
 **文件：**
 - 新建： `python-backend/src/interview_guide/modules/llm_provider/schemas.py`
@@ -93,9 +93,9 @@ git commit -m "feat: add interview schedule management"
 - 新建： `frontend/src/modules/providers/api.ts`
 - 新建： `frontend/src/modules/providers/store.ts`
 - 新建： `frontend/src/modules/providers/types.ts`
-- 新建： `frontend/src/views/ProviderSettingsView.vue`
-- 新建： `frontend/src/modules/providers/components/ProviderForm.vue`
-- 新建： `frontend/src/modules/providers/components/ProviderTable.vue`
+- 新建： `frontend/src/pages/ProviderSettingsPage.tsx`
+- 新建： `frontend/src/modules/providers/components/ProviderForm.tsx`
+- 新建： `frontend/src/modules/providers/components/ProviderTable.tsx`
 - 新建： `frontend/src/modules/providers/__tests__/providers.spec.ts`
 - 新建： `frontend/tests/e2e/providers.spec.ts`
 - 修改： `python-backend/src/interview_guide/api/router.py`
@@ -112,7 +112,7 @@ git commit -m "feat: add interview schedule management"
 
 实例化两个 ProviderFactory 缓存，通过 Service 更新并发布 Provider ID，断言两个 Factory 都驱逐该条目。如果 Redis 不可用，60 秒 TTL 仍作为有界降级方案。
 
-- [ ] **步骤 3：编写失败的 Vue 设置页测试**
+- [ ] **步骤 3：编写失败的 React 设置页测试**
 
 验证密钥脱敏、编辑时空密钥表示不变、显式替换密钥操作、连接测试进度、默认标记和校验错误。
 
@@ -120,15 +120,15 @@ git commit -m "feat: add interview schedule management"
 
 连通性测试构建带严格超时的临时客户端，并执行一次无害的模型列表请求或最小补全请求。除非 `allow_local=true`，否则拒绝解析出的 loopback、private 和 link-local IP。审计创建、更新、删除、设为默认和测试操作，但不记录密钥。
 
-- [ ] **步骤 5：实现 Vue 设置页**
+- [ ] **步骤 5：实现 React 设置页**
 
-使用生成的请求/响应类型。密钥输入保持只写，并在提交后清空。不要把密钥值复制到 Pinia 或浏览器存储。
+使用生成的请求/响应类型。密钥输入保持只写，并在提交后清空。不要把密钥值复制到 React hooks and Context 或浏览器存储。
 
 - [ ] **步骤 6：验证 Provider 管理功能**
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_provider_api.py tests/integration/test_provider_invalidation.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/providers && npx playwright test tests/e2e/providers.spec.ts
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/providers && pnpm exec playwright test tests/e2e/providers.spec.ts
 ```
 
 预期：通过，Provider 网络调用均使用 Fake。
@@ -136,6 +136,6 @@ cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit
 - [ ] **步骤 7：提交 Provider 功能**
 
 ```bash
-git add python-backend/src/interview_guide/modules/llm_provider python-backend/tests frontend/src/modules/providers frontend/src/views/ProviderSettingsView.vue frontend/tests/e2e/providers.spec.ts frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/llm_provider python-backend/tests frontend/src/modules/providers frontend/src/pages/ProviderSettingsPage.tsx frontend/tests/e2e/providers.spec.ts frontend/src/api/generated.ts
 git commit -m "feat: add LLM provider settings"
 ```

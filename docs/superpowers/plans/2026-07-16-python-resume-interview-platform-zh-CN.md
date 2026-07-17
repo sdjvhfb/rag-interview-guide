@@ -2,16 +2,16 @@
 
 > **面向智能体执行者：** 必须使用 `superpowers:subagent-driven-development`（推荐）或 `superpowers:executing-plans`，逐项执行本计划。步骤使用复选框（`- [ ]`）语法跟踪。
 
-**目标：** 使用 Python/FastAPI 后端和 Vue 3 前端构建简历分析、知识库 RAG、面试日程、文本模拟面试与评估报告平台。
+**目标：** 使用 Python/FastAPI 后端和 React 18 前端构建简历分析、知识库 RAG、面试日程、文本模拟面试与评估报告平台。
 
-**架构：** 系统采用模块化单体和独立 Celery Worker。FastAPI 提供 JSON、multipart 和 SSE 接口，Vue 负责交互界面；PostgreSQL 是业务事实来源，Transactional Outbox 负责可靠投递，LangGraph 编排可恢复 AI 工作流。
+**架构：** 系统采用模块化单体和独立 Celery Worker。FastAPI 提供 JSON、multipart 和 SSE 接口，React 负责交互界面；PostgreSQL 是业务事实来源，Transactional Outbox 负责可靠投递，LangGraph 编排可恢复 AI 工作流。
 
-**技术栈：** Python 3.13、FastAPI、Pydantic v2、SQLAlchemy 2 async、Alembic、PostgreSQL + pgvector、Celery、Redis、LangChain、LangGraph、boto3、RustFS/S3、Vue 3、TypeScript、Vite、Pinia、Vue Router、Element Plus、pytest、Vitest、Playwright。
+**技术栈：** Python 3.13、FastAPI、Pydantic v2、SQLAlchemy 2 async、Alembic、PostgreSQL + pgvector、Celery、Redis、LangChain、LangGraph、boto3、RustFS/S3、React 18、TypeScript、Vite、React hooks and Context、React Router、Tailwind CSS、lucide-react、pytest、Vitest、Playwright。
 
 ## 全局约束
 
 - 后端只使用 Python 技术栈；这是绿地实现，不承担任何旧后端兼容或迁移要求。
-- 前端固定为 Vue 3 + TypeScript + Vite，不使用服务端页面或 Python UI 框架。
+- 前端固定为 React 18 + TypeScript + Vite，不使用服务端页面或 Python UI 框架。
 - JSON API 使用标准 HTTP 状态码；错误统一为 `ProblemDetail`，不使用 HTTP 200 表示业务失败。
 - PostgreSQL 是业务实体、任务状态、消息和报告的唯一事实来源；Celery result backend 不承载业务状态。
 - 数据库与 Outbox 在同一事务提交；Celery 消费必须幂等并允许重复投递。
@@ -30,7 +30,9 @@
 ## 固定技术决策
 
 - Web API：FastAPI application factory、依赖注入、async SQLAlchemy session。
-- Web UI：Vue 3、TypeScript、Vite、Element Plus、Pinia、Vue Router。
+- Web UI：React 18、TypeScript、Vite、Tailwind CSS、lucide-react、React hooks and Context、React Router。
+- Snailclimb 前端参考库：React Big Calendar 用于日程视图，React Virtuoso 用于长聊天列表，Recharts 用于评分图表，react-markdown/remark-gfm 用于 Markdown 内容。
+- 前端结构参考 Snailclimb/interview-guide：请求客户端集中在 `frontend/src/api/`，共享类型在 `frontend/src/types/`，页面在 `frontend/src/pages/`，复用组件在 `frontend/src/components/`，业务 hooks 在 `frontend/src/hooks/`，路由常量在 `frontend/src/constants/routes.ts`。
 - 后台任务：Celery + Redis broker；业务状态保存在 PostgreSQL。
 - 可靠投递：Transactional Outbox + Dispatcher + 幂等 job key。
 - AI：LangChain 模型接口、Pydantic structured output、LangGraph workflow。
@@ -46,10 +48,10 @@
 |---|---|---:|---|---|
 | 1 | [基础阶段](./2026-07-16-python-platform-01-foundation-zh-CN.md) | 1-4 | 后端/前端骨架、认证、API/SSE 合同、数据库与 Outbox | 无 |
 | 2 | [数据与 AI 基础设施](./2026-07-16-python-platform-02-data-ai-infrastructure-zh-CN.md) | 5-9 | Repository、Provider、LangGraph、Celery、S3、解析与 PDF | 阶段 1 |
-| 3 | [日程与 Provider](./2026-07-16-python-platform-03-schedule-provider-zh-CN.md) | 10-11 | 日程、Provider API 与 Vue 管理页面 | 阶段 1-2 |
-| 4 | [简历](./2026-07-16-python-platform-04-resume-zh-CN.md) | 12-14 | 上传、异步分析、进度、报告与 Vue 页面 | 阶段 1-2 |
-| 5 | [知识库与 RAG](./2026-07-16-python-platform-05-knowledge-pgvector-rag-zh-CN.md) | 15-17 | pgvector、摄取、RAG SSE 与 Vue 页面 | 阶段 1-2 |
-| 6 | [文本面试](./2026-07-16-python-platform-06-text-interview-zh-CN.md) | 18-21 | 会话、问题、答题、评估、报告与 Vue 面试 UI | 阶段 1-5 |
+| 3 | [日程与 Provider](./2026-07-16-python-platform-03-schedule-provider-zh-CN.md) | 10-11 | 日程、Provider API 与 React 管理页面 | 阶段 1-2 |
+| 4 | [简历](./2026-07-16-python-platform-04-resume-zh-CN.md) | 12-14 | 上传、异步分析、进度、报告与 React 页面 | 阶段 1-2 |
+| 5 | [知识库与 RAG](./2026-07-16-python-platform-05-knowledge-pgvector-rag-zh-CN.md) | 15-17 | pgvector、摄取、RAG SSE 与 React 页面 | 阶段 1-2 |
+| 6 | [文本面试](./2026-07-16-python-platform-06-text-interview-zh-CN.md) | 18-21 | 会话、问题、答题、评估、报告与 React 面试 UI | 阶段 1-5 |
 | 7 | [部署与运维](./2026-07-16-python-platform-07-deployment-operations-zh-CN.md) | 22-24 | 容器、Nginx、观测、备份、E2E 和发布门禁 | 阶段 1-6 |
 
 ## 执行依赖
@@ -129,16 +131,16 @@ uv run ruff format --check src tests
 uv run mypy src
 
 cd ../frontend
-npm run typecheck
-npm run test:unit -- --run
-npm run build
+pnpm run typecheck
+pnpm run test:unit -- --run
+pnpm run build
 ```
 
 涉及完整浏览器流程的阶段额外运行：
 
 ```bash
 cd frontend
-npx playwright test
+pnpm exec playwright test
 ```
 
 ## 发布门禁
@@ -147,7 +149,7 @@ npx playwright test
 
 - OpenAPI 生成的 TypeScript 类型与工作树一致。
 - JSON、multipart 和 SSE fixtures 在 Python 与 TypeScript 测试中同时通过。
-- Vue 不包含绕过 typed API client 的业务请求。
+- React 不包含绕过 typed API client 的业务请求。
 
 ### 数据门禁
 
@@ -179,7 +181,7 @@ npx playwright test
 
 - SSE time-to-first-content、任务排队时间、分析总耗时和向量检索延迟达到记录基线。
 - Web event loop 不执行同步 S3、PDF/DOCX、ReportLab 或模型 SDK 调用。
-- Vue 大型报告页面和面试页面通过浏览器性能 smoke test。
+- React 大型报告页面和面试页面通过浏览器性能 smoke test。
 
 ## 明确非目标
 
@@ -193,5 +195,5 @@ npx playwright test
 
 1. 一次执行一份子计划，每个 Task 使用独立提交。
 2. 阶段 3、4、5 可并行，但合并后必须重新运行共享数据库、OpenAPI 和前端类型测试。
-3. 每个业务阶段都交付可操作的 Vue 页面，不把前端工作推迟到阶段 7。
+3. 每个业务阶段都交付可操作的 React 页面，不把前端工作推迟到阶段 7。
 4. 只有全部 Release Gates 通过后才执行生产发布。

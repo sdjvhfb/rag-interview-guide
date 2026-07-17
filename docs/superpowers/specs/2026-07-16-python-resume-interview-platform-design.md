@@ -4,7 +4,7 @@
 
 本项目从零构建简历分析、知识库检索、文本模拟面试和评估报告平台。后端仅使用 Python 技术栈，不存在 Java、Spring Boot、Spring AI、Hibernate、Java 数据兼容或双后端迁移需求。
 
-前端采用 Vue 3 + TypeScript。这里的“Python 项目技术栈”指以 Python/FastAPI 为核心后端，并选择与 FastAPI 配合成熟、适合复杂交互的 Vue 工程，而不是强制在浏览器端使用 Python UI 框架。
+前端采用 React 18 + TypeScript。这里的“Python 项目技术栈”指以 Python/FastAPI 为核心后端，并选择与 FastAPI 配合成熟、适合复杂交互的 React 工程，而不是强制在浏览器端使用 Python UI 框架。
 
 首期范围包括：
 
@@ -37,11 +37,13 @@
 
 ### 2.2 前端
 
-- Vue 3、TypeScript、Vite。
-- Vue Router、Pinia、Element Plus。
+- React 18、TypeScript、Vite。
+- React Router、React hooks and Context、Tailwind CSS、lucide-react。
+- 按页面需要引入 Snailclimb/interview-guide 已采用的前端库：React Big Calendar 用于面试日程，React Virtuoso 用于长 RAG 对话虚拟列表，Recharts 用于评分与报告图表，react-markdown/remark-gfm 用于 Markdown 答案渲染。
+- 参考 Snailclimb/interview-guide 的 React 前端组织：`api/` 放请求客户端，`types/` 放共享类型，`pages/` 放页面，`components/` 放复用组件，`hooks/` 放业务 hooks，`constants/` 放路由和常量。
 - 原生 Fetch、ReadableStream 和 TextDecoder 处理 POST SSE。
 - 由 FastAPI OpenAPI 文档生成 TypeScript API 类型和客户端边界。
-- Vitest、Vue Test Utils 和 Playwright。
+- Vitest、React Testing Library 和 Playwright。
 
 ## 3. 总体架构
 
@@ -49,7 +51,7 @@
 
 运行单元包括：
 
-- `frontend`：Vue 单页应用，由 Nginx 提供静态资源。
+- `frontend`：React 单页应用，由 Nginx 提供静态资源。
 - `web`：FastAPI JSON、multipart 和 SSE 服务。
 - `worker`：Celery 执行简历解析、知识库摄取、问题生成和答案评估。
 - `dispatcher`：扫描 Transactional Outbox 并投递 Celery 任务。
@@ -83,11 +85,11 @@ frontend/
   src/
     api/
     components/
-    composables/
-    modules/
-    router/
-    stores/
-    views/
+    constants/
+    hooks/
+    pages/
+    types/
+    utils/
   tests/
 ```
 
@@ -122,11 +124,11 @@ Checkpoint 只保存工作流运行状态；业务实体、消息、答案和报
 
 ### 5.1 简历分析
 
-1. Vue 上传文件。
+1. React 上传文件。
 2. FastAPI 校验所有权、扩展名、MIME、magic bytes、大小和摘要。
 3. 文件写入私有 S3 object；数据库事务创建 Resume、AnalysisJob 和 Outbox。
 4. Celery Worker 启动 LangGraph：加载对象、解析、标准化、结构化分析、保存报告、完成任务。
-5. Vue 通过任务状态接口轮询或订阅进度，并加载结构化报告。
+5. React 通过任务状态接口轮询或订阅进度，并加载结构化报告。
 
 解析和 LLM 调用不在上传请求或数据库事务中执行。重复文件通过用户范围内的 SHA-256 唯一规则处理。
 
@@ -199,7 +201,7 @@ HTTP、Celery、LangGraph 和外部调用传播 `request_id`、`job_id`、`threa
 
 前端测试包括：
 
-- Vitest 与 Vue Test Utils 验证组件、Pinia store、SSE reducer 和错误展示。
+- Vitest 与 React Testing Library 验证组件、React hooks and Context state、SSE reducer 和错误展示。
 - Playwright 验证登录、简历上传、任务进度、报告查看、知识库问答、模拟面试、会话恢复和导出。
 - 同一测试环境中使用 Fake LLM/Embedding，默认 CI 不依赖付费模型。
 
@@ -217,10 +219,10 @@ Web 与 Worker 分别扩缩容。Alembic migration 由独立部署步骤执行�
 
 1. Foundation：工程、认证、HTTP 合同、数据库和质量门禁。
 2. Data and AI Infrastructure：Repository、Provider、Prompt、LangGraph、Celery、Outbox、S3、解析和 PDF。
-3. Schedule and Provider：面试日程、模型供应商 API 及 Vue 管理页面。
-4. Resume：上传、异步解析分析、任务进度、报告和 Vue 页面。
-5. Knowledge and RAG：pgvector、摄取、检索、SSE 会话和 Vue 页面。
-6. Text Interview：问题生成、答题、评估、报告和 Vue 面试页面。
+3. Schedule and Provider：面试日程、模型供应商 API 及 React 管理页面。
+4. Resume：上传、异步解析分析、任务进度、报告和 React 页面。
+5. Knowledge and RAG：pgvector、摄取、检索、SSE 会话和 React 页面。
+6. Text Interview：问题生成、答题、评估、报告和 React 面试页面。
 7. Deployment and Operations：容器、Nginx、观测、备份、性能和发布门禁。
 
 总索引统一定义技术栈、全局约束、共享接口、任务身份、错误和 SSE 合同。各阶段计划只实现自身交付物，并包含精确路径、测试、验证命令和提交边界。

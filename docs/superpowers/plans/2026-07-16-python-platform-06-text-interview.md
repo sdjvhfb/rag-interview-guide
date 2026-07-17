@@ -2,17 +2,17 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 实现基于简历、岗位描述和技能模板的文本模拟面试，包括会话、异步出题、幂等答题、并行评估、报告与 Vue 面试体验。
+**Goal:** 实现基于简历、岗位描述和技能模板的文本模拟面试，包括会话、异步出题、幂等答题、并行评估、报告与 React 面试体验。
 
-**Architecture:** 会话 Service 管理生命周期，QuestionGraph 和 EvaluationGraph 分别作为版本化 Celery jobs 执行。答案同步短事务保存；完成会话与 Evaluation Outbox 原子提交；Vue 从 API 恢复状态并支持中断后继续。
+**Architecture:** 会话 Service 管理生命周期，QuestionGraph 和 EvaluationGraph 分别作为版本化 Celery jobs 执行。答案同步短事务保存；完成会话与 Evaluation Outbox 原子提交；React 从 API 恢复状态并支持中断后继续。
 
-**Tech Stack:** FastAPI、SQLAlchemy async、Celery、LangGraph、Pydantic structured output、Vue 3、Pinia、Element Plus、Markdown renderer、Vitest、Playwright。
+**Tech Stack:** FastAPI、SQLAlchemy async、Celery、LangGraph、Pydantic structured output、React 18、React hooks and Context、Recharts、react-markdown、Tailwind CSS、lucide-react、Vitest、Playwright。
 
 **Master Plan:** [Python Resume Analysis and Mock Interview Platform](./2026-07-16-python-resume-interview-platform.md)
 
 **Depends on:** 完成 Tasks 1-17。
 
-**Produces:** Interview domain API、question/evaluation workflows、answer/report APIs、Vue interview room 和完整 E2E。
+**Produces:** Interview domain API、question/evaluation workflows、answer/report APIs、React interview room 和完整 E2E。
 
 ## Global Constraints
 
@@ -20,7 +20,7 @@
 
 ---
 
-### Task 18: Implement Interview Session Lifecycle and Vue Setup Wizard
+### Task 18: Implement Interview Session Lifecycle and React Setup Wizard
 
 **Files:**
 - Create: `python-backend/src/interview_guide/modules/interview/schemas.py`
@@ -30,14 +30,14 @@
 - Create: `frontend/src/modules/interview/api.ts`
 - Create: `frontend/src/modules/interview/store.ts`
 - Create: `frontend/src/modules/interview/types.ts`
-- Create: `frontend/src/views/InterviewListView.vue`
-- Create: `frontend/src/views/InterviewSetupView.vue`
-- Create: `frontend/src/modules/interview/components/InterviewSetupWizard.vue`
-- Create: `frontend/src/modules/interview/components/SkillSelector.vue`
-- Create: `frontend/src/modules/interview/components/ResumeSelector.vue`
+- Create: `frontend/src/pages/InterviewListPage.tsx`
+- Create: `frontend/src/pages/InterviewSetupPage.tsx`
+- Create: `frontend/src/modules/interview/components/InterviewSetupWizard.tsx`
+- Create: `frontend/src/modules/interview/components/SkillSelector.tsx`
+- Create: `frontend/src/modules/interview/components/ResumeSelector.tsx`
 - Create: `frontend/src/modules/interview/__tests__/setup.spec.ts`
 - Modify: `python-backend/src/interview_guide/api/router.py`
-- Modify: `frontend/src/router/index.ts`
+- Modify: `frontend/src/constants/routes.ts`
 
 **Interfaces:**
 - Produces: skill list/detail, JD validation, interview session create/list/detail/cancel/delete.
@@ -47,7 +47,7 @@
 
 Cover available skills, resume ownership, JD length, question count limits, create with Job/Outbox, paginated list, detail, cancel, delete, illegal state 409 and idempotent create key.
 
-- [ ] **Step 2: Write failing Vue setup tests**
+- [ ] **Step 2: Write failing React setup tests**
 
 Test resume/skill selection, JD input, question count, validation, submission, 202 progress navigation and server conflict display.
 
@@ -55,15 +55,15 @@ Test resume/skill selection, JD input, question count, validation, submission, 2
 
 States are `PREPARING`, `READY`, `IN_PROGRESS`, `EVALUATING`, `COMPLETED`, `FAILED`, `CANCELLED`. The create transaction snapshots resume analysis version, JD hash, skill version, requested count and creates QuestionJob + Outbox.
 
-- [ ] **Step 4: Implement Vue setup wizard**
+- [ ] **Step 4: Implement React setup wizard**
 
-Use generated types and server-provided skill metadata. Draft form state may live in Pinia during navigation, but created session state always reloads from API.
+Use generated types and server-provided skill metadata. Draft form state may live in React hooks and Context during navigation, but created session state always reloads from API.
 
 - [ ] **Step 5: Verify session foundation**
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_interview_sessions.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/interview
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/interview
 ```
 
 Expected: PASS.
@@ -71,7 +71,7 @@ Expected: PASS.
 - [ ] **Step 6: Commit session lifecycle**
 
 ```bash
-git add python-backend/src/interview_guide/modules/interview python-backend/tests/api/test_interview_sessions.py frontend/src/modules/interview frontend/src/views/InterviewListView.vue frontend/src/views/InterviewSetupView.vue frontend/src/router frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/interview python-backend/tests/api/test_interview_sessions.py frontend/src/modules/interview frontend/src/pages/InterviewListPage.tsx frontend/src/pages/InterviewSetupPage.tsx frontend/src/constants frontend/src/api/generated.ts
 git commit -m "feat: add mock interview sessions"
 ```
 
@@ -143,10 +143,10 @@ git commit -m "feat: add interview question generation"
 - Create: `python-backend/src/interview_guide/resources/prompts/answer_evaluation_user.j2`
 - Create: `python-backend/tests/api/test_interview_answers.py`
 - Create: `python-backend/tests/integration/test_evaluation_graph.py`
-- Create: `frontend/src/views/InterviewRoomView.vue`
-- Create: `frontend/src/modules/interview/components/QuestionNavigator.vue`
-- Create: `frontend/src/modules/interview/components/AnswerEditor.vue`
-- Create: `frontend/src/modules/interview/components/InterviewProgress.vue`
+- Create: `frontend/src/pages/InterviewRoomPage.tsx`
+- Create: `frontend/src/modules/interview/components/QuestionNavigator.tsx`
+- Create: `frontend/src/modules/interview/components/AnswerEditor.tsx`
+- Create: `frontend/src/modules/interview/components/InterviewProgress.tsx`
 - Create: `frontend/src/modules/interview/__tests__/room.spec.ts`
 - Modify: `python-backend/src/interview_guide/modules/interview/router.py`
 
@@ -185,7 +185,7 @@ class EvaluationReport(BaseModel):
 
 Nodes are `load_answers`, `partition_batches`, parallel `evaluate_batch`, `aggregate`, `persist_report`, `mark_completed`. Each evaluation node opens no shared AsyncSession; persistence occurs after external calls in short transactions. Save prompt, model, provider, rubric and input hashes.
 
-- [ ] **Step 5: Implement Vue interview room**
+- [ ] **Step 5: Implement React interview room**
 
 Autosave only through the idempotent answer API after a debounce; show saved/saving/error status. On reload fetch the unfinished session and current answer. Completion disables editing only after the server accepts the transition.
 
@@ -193,7 +193,7 @@ Autosave only through the idempotent answer API after a debounce; show saved/sav
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_interview_answers.py tests/integration/test_evaluation_graph.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/interview
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/interview
 ```
 
 Expected: PASS.
@@ -201,7 +201,7 @@ Expected: PASS.
 - [ ] **Step 7: Commit interview execution**
 
 ```bash
-git add python-backend/src/interview_guide/modules/interview python-backend/src/interview_guide/resources/prompts python-backend/tests frontend/src/modules/interview frontend/src/views/InterviewRoomView.vue frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/interview python-backend/src/interview_guide/resources/prompts python-backend/tests frontend/src/modules/interview frontend/src/pages/InterviewRoomPage.tsx frontend/src/api/generated.ts
 git commit -m "feat: add interview answers and evaluation"
 ```
 
@@ -217,10 +217,10 @@ git commit -m "feat: add interview answers and evaluation"
 - Create: `python-backend/tests/evals/test_interview_scoring.py`
 - Create: `python-backend/tests/evals/data/question_cases.json`
 - Create: `python-backend/tests/evals/data/scoring_cases.json`
-- Create: `frontend/src/views/InterviewReportView.vue`
-- Create: `frontend/src/modules/interview/components/EvaluationProgress.vue`
-- Create: `frontend/src/modules/interview/components/InterviewReport.vue`
-- Create: `frontend/src/modules/interview/components/ScoreChart.vue`
+- Create: `frontend/src/pages/InterviewReportPage.tsx`
+- Create: `frontend/src/modules/interview/components/EvaluationProgress.tsx`
+- Create: `frontend/src/modules/interview/components/InterviewReport.tsx`
+- Create: `frontend/src/modules/interview/components/ScoreChart.tsx`
 - Create: `frontend/src/modules/interview/__tests__/report.spec.ts`
 - Create: `frontend/tests/e2e/text-interview.spec.ts`
 
@@ -236,11 +236,11 @@ Cover progress, completed report, failed evaluation, per-answer details, provena
 
 Question fixtures assert required resume/JD facts are represented, forbidden fabricated facts are absent and category allocation meets bounds. Scoring fixtures assert ranking and score bands for strong, partial and irrelevant answers; exact prose is not compared.
 
-- [ ] **Step 3: Write failing Vue and Playwright tests**
+- [ ] **Step 3: Write failing React and Playwright tests**
 
 Playwright covers setup -> generation progress -> answer autosave -> browser refresh -> completion -> evaluation progress -> report -> PDF. It also tests failed batch retry and unauthorized report URL.
 
-- [ ] **Step 4: Implement report API and Vue report**
+- [ ] **Step 4: Implement report API and React report**
 
 Display overall/category scores, per-answer evidence, strengths, improvements, recommendations and full provenance. Charts receive normalized typed data and have accessible tabular alternatives.
 
@@ -248,7 +248,7 @@ Display overall/category scores, per-answer evidence, strengths, improvements, r
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_interview_reports.py tests/api/test_interview_answers.py tests/integration/test_evaluation_graph.py tests/evals -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/interview && npx playwright test tests/e2e/text-interview.spec.ts
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/interview && pnpm exec playwright test tests/e2e/text-interview.spec.ts
 ```
 
 Expected: PASS using Fake LLM/Embedding.
@@ -256,6 +256,6 @@ Expected: PASS using Fake LLM/Embedding.
 - [ ] **Step 6: Commit reports and E2E**
 
 ```bash
-git add python-backend/src/interview_guide/modules/interview python-backend/tests frontend/src/modules/interview frontend/src/views/InterviewReportView.vue frontend/tests/e2e/text-interview.spec.ts frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/interview python-backend/tests frontend/src/modules/interview frontend/src/pages/InterviewReportPage.tsx frontend/tests/e2e/text-interview.spec.ts frontend/src/api/generated.ts
 git commit -m "feat: complete text mock interview experience"
 ```

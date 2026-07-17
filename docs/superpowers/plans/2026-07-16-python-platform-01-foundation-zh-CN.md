@@ -2,11 +2,11 @@
 
 > **面向智能体执行者：** 必须使用 `superpowers:subagent-driven-development`（推荐）或 `superpowers:executing-plans`，逐项执行本计划。步骤使用复选框（`- [ ]`）语法跟踪。
 
-**目标：** 建立可启动的 FastAPI 后端、Vue 前端、认证、统一 HTTP/SSE 合同、异步数据库和 Transactional Outbox 基线。
+**目标：** 建立可启动的 FastAPI 后端、React 前端、认证、统一 HTTP/SSE 合同、异步数据库和 Transactional Outbox 基线。
 
-**架构：** FastAPI 使用 application factory 和依赖注入；Vue 通过 OpenAPI generated types 调用 API。PostgreSQL 保存用户、刷新令牌、任务和 Outbox，所有后续模块建立在同一错误、身份和事务边界之上。
+**架构：** FastAPI 使用 application factory 和依赖注入；React 通过 OpenAPI generated types 调用 API。PostgreSQL 保存用户、刷新令牌、任务和 Outbox，所有后续模块建立在同一错误、身份和事务边界之上。
 
-**技术栈：** Python 3.13、FastAPI、Pydantic v2、SQLAlchemy 2 async、Alembic、PostgreSQL、PyJWT、pwdlib、Vue 3、TypeScript、Vite、Pinia、Vue Router、Element Plus、pytest、Vitest、Playwright。
+**技术栈：** Python 3.13、FastAPI、Pydantic v2、SQLAlchemy 2 async、Alembic、PostgreSQL、PyJWT、pwdlib、React 18、TypeScript、Vite、React hooks and Context、React Router、Tailwind CSS、lucide-react、pytest、Vitest、Playwright。
 
 **总计划：** [Python 简历分析与模拟面试平台](./2026-07-16-python-resume-interview-platform-zh-CN.md)
 
@@ -20,7 +20,7 @@
 
 ---
 
-### 任务 1：搭建 FastAPI 与 Vue 工作区
+### 任务 1：搭建 FastAPI 与 React 工作区
 
 **文件：**
 - 新建： `python-backend/pyproject.toml`
@@ -32,23 +32,25 @@
 - 新建： `python-backend/tests/unit/test_app_bootstrap.py`
 - 新建： `python-backend/.env.example`
 - 新建： `frontend/package.json`
-- 新建： `frontend/package-lock.json`
+- 新建： `frontend/pnpm-lock.yaml`
 - 新建： `frontend/index.html`
 - 新建： `frontend/tsconfig.json`
 - 新建： `frontend/tsconfig.app.json`
-- 新建： `frontend/src/env.d.ts`
-- 新建： `frontend/src/main.ts`
-- 新建： `frontend/src/App.vue`
-- 新建： `frontend/src/router/index.ts`
-- 新建： `frontend/src/views/HomeView.vue`
+- 新建： `frontend/src/vite-env.d.ts`
+- 新建： `frontend/src/main.tsx`
+- 新建： `frontend/src/App.tsx`
+- 新建： `frontend/src/constants/routes.ts`
+- 新建： `frontend/src/pages/HomePage.tsx`
 - 新建： `frontend/src/api/client.ts`
+- 新建： `frontend/src/types/index.ts`
+- 新建： `frontend/src/hooks/useAuth.ts`
 - 新建： `frontend/vite.config.ts`
 - 新建： `frontend/src/__tests__/app.spec.ts`
 - 修改： `.gitignore`
 
 **接口：**
 - 产出： `create_app(settings: Settings | None = None) -> FastAPI`.
-- 产出：Vue 应用根节点、路由和类型化 API 基础客户端。
+- 产出：React 应用根节点、路由和类型化 API 基础客户端。
 
 - [ ] **步骤 1：编写失败的后端启动测试**
 
@@ -64,15 +66,20 @@ def test_liveness_endpoint() -> None:
     assert response.json() == {"status": "ok"}
 ```
 
-- [ ] **步骤 2：编写失败的 Vue 启动测试**
+- [ ] **步骤 2：编写失败的 React 启动测试**
 
 ```ts
-import { mount } from '@vue/test-utils'
-import App from '../App.vue'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import App from '../App'
 
 it('renders the platform shell', () => {
-  const wrapper = mount(App, { global: { stubs: ['router-view'] } })
-  expect(wrapper.text()).toContain('简历分析与模拟面试')
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  )
+  expect(screen.getByText('简历分析与模拟面试')).toBeInTheDocument()
 })
 ```
 
@@ -80,13 +87,13 @@ it('renders the platform shell', () => {
 
 后端依赖包括 FastAPI、Uvicorn、Pydantic、pydantic-settings、SQLAlchemy asyncio、asyncpg、Alembic、psycopg、Celery、redis、LangChain、LangGraph、pgvector、boto3、cryptography、PyJWT、支持 Argon2 的 pwdlib、PyMuPDF、python-docx、ReportLab、python-multipart、sse-starlette、structlog 和 orjson。开发依赖包括 pytest、pytest-asyncio、HTTPX、Ruff、mypy 和 Testcontainers。使用有边界的兼容版本范围并提交 `uv.lock`。
 
-前端依赖包括 Vue 3、Vue Router、Pinia、Element Plus，以及仅用于普通 JSON 请求的 Axios；流式请求使用原生 Fetch。开发依赖包括 TypeScript、Vite、Vitest、Vue Test Utils、jsdom、Playwright、ESLint 和 Prettier。提交 `package-lock.json`。
+前端依赖包括 React 18、React Router、Tailwind CSS、lucide-react，以及仅用于普通 JSON 请求的 Axios；流式请求使用原生 Fetch。开发依赖包括 TypeScript、Vite、Vitest、React Testing Library、jsdom、Playwright、ESLint 和 Prettier。目录结构参考 Snailclimb/interview-guide 的 `frontend/src/api`、`types`、`pages`、`components`、`hooks` 和 `constants`。提交 `pnpm-lock.yaml`。
 
 运行：
 
 ```bash
 cd python-backend && uv sync && uv run pytest tests/unit/test_app_bootstrap.py -v
-cd ../frontend && npm install && npm run test:unit -- --run
+cd ../frontend && pnpm install && pnpm run test:unit -- --run
 ```
 
 预期：两个测试都失败，因为应用根节点尚未实现。
@@ -118,9 +125,9 @@ uv run ruff check src tests
 uv run mypy src
 
 cd ../frontend
-npm run typecheck
-npm run test:unit -- --run
-npm run build
+pnpm run typecheck
+pnpm run test:unit -- --run
+pnpm run build
 ```
 
 预期：每条命令都以状态码 0 退出。
@@ -129,7 +136,7 @@ npm run build
 
 ```bash
 git add .gitignore python-backend frontend
-git commit -m "feat: scaffold FastAPI and Vue platform"
+git commit -m "feat: scaffold FastAPI and React platform"
 ```
 
 ---
@@ -146,19 +153,19 @@ git commit -m "feat: scaffold FastAPI and Vue platform"
 - 新建： `python-backend/src/interview_guide/core/security.py`
 - 新建： `python-backend/src/interview_guide/core/request_context.py`
 - 新建： `python-backend/tests/api/test_auth.py`
-- 新建： `frontend/src/modules/auth/api.ts`
-- 新建： `frontend/src/modules/auth/store.ts`
-- 新建： `frontend/src/modules/auth/types.ts`
-- 新建： `frontend/src/views/LoginView.vue`
-- 新建： `frontend/src/views/RegisterView.vue`
-- 新建： `frontend/src/modules/auth/__tests__/store.spec.ts`
+- 新建： `frontend/src/api/auth.ts`
+- 新建： `frontend/src/hooks/useAuth.ts`
+- 新建： `frontend/src/types/auth.ts`
+- 新建： `frontend/src/pages/LoginPage.tsx`
+- 新建： `frontend/src/pages/RegisterPage.tsx`
+- 新建： `frontend/src/hooks/__tests__/useAuth.spec.ts`
 - 修改： `python-backend/src/interview_guide/api/router.py`
-- 修改： `frontend/src/router/index.ts`
+- 修改： `frontend/src/constants/routes.ts`
 
 **接口：**
 - 产出： `CurrentUser` dependency and `require_user() -> User`.
 - 产出： `/api/auth/register`, `/login`, `/refresh`, `/logout`, `/me`.
-- 产出：Pinia `useAuthStore()`，包含内存访问令牌与刷新 Cookie 流程。
+- 产出：React `AuthContext` 和 `useAuth()` hook，包含内存访问令牌与刷新 Cookie 流程。
 
 - [ ] **步骤 1：编写失败的认证 API 测试**
 
@@ -172,21 +179,21 @@ def test_login_sets_refresh_cookie(client: TestClient, registered_user: User) ->
     assert "HttpOnly" in response.headers["set-cookie"]
 ```
 
-- [ ] **步骤 2：编写失败的前端认证 store 测试**
+- [ ] **步骤 2：编写失败的前端认证 hook 测试**
 
 ```ts
 it('refreshes once after a 401 and retries the original request', async () => {
-  const store = useAuthStore()
-  await store.login('user@example.com', 'correct-horse')
-  expect(store.user?.email).toBe('user@example.com')
+  const auth = renderUseAuth()
+  await auth.login('user@example.com', 'correct-horse')
+  expect(auth.user?.email).toBe('user@example.com')
 })
 ```
 
-- [ ] **步骤 3：运行测试并确认路由/store 缺失**
+- [ ] **步骤 3：运行测试并确认路由/hook 缺失**
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_auth.py -v
-cd ../frontend && npm run test:unit -- --run src/modules/auth/__tests__/store.spec.ts
+cd ../frontend && pnpm run test:unit -- --run src/hooks/__tests__/useAuth.spec.ts
 ```
 
 预期：出现 404 或导入失败。
@@ -207,15 +214,15 @@ async def require_user(credentials: HTTPAuthorizationCredentials = Depends(beare
 
 每个刷新令牌只存储其哈希、令牌族 ID、过期时间和吊销时间戳。添加请求中间件以接收或创建 `request_id`，将其绑定到 structlog 上下文并返回 `X-Request-ID`。
 
-- [ ] **步骤 5：实现 Vue 认证流程**
+- [ ] **步骤 5：实现 React 认证流程**
 
-访问令牌只保存在 Pinia 内存中。应用启动时携带凭据调用刷新接口，安装单次重试拦截器，并使用路由守卫保护已认证路由。绝不把令牌写入 localStorage。
+访问令牌只保存在 `AuthContext` 内存中。应用启动时携带凭据调用刷新接口，安装单次重试拦截器，并使用 React Router 守卫保护已认证路由。绝不把令牌写入 localStorage。
 
 - [ ] **步骤 6：验证认证功能**
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_auth.py -v
-cd ../frontend && npm run typecheck && npm run test:unit -- --run src/modules/auth
+cd ../frontend && pnpm run typecheck && pnpm run test:unit -- --run src/hooks src/api
 ```
 
 预期：通过。
@@ -223,7 +230,7 @@ cd ../frontend && npm run typecheck && npm run test:unit -- --run src/modules/au
 - [ ] **步骤 7：提交认证功能**
 
 ```bash
-git add python-backend/src/interview_guide/modules/auth python-backend/src/interview_guide/core python-backend/tests/api frontend/src/modules/auth frontend/src/views frontend/src/router
+git add python-backend/src/interview_guide/modules/auth python-backend/src/interview_guide/core python-backend/tests/api frontend/src/api frontend/src/hooks frontend/src/types frontend/src/pages frontend/src/constants
 git commit -m "feat: add secure user authentication"
 ```
 
@@ -295,7 +302,7 @@ class SseEnvelope(BaseModel):
 
 ```bash
 cd python-backend && uv run pytest tests/contract -v
-cd ../frontend && npm run api:generate && npm run test:unit -- --run src/api
+cd ../frontend && pnpm run api:generate && pnpm run test:unit -- --run src/api
 ```
 
 预期：所有测试通过，且生成的类型可以编译。
@@ -303,7 +310,7 @@ cd ../frontend && npm run api:generate && npm run test:unit -- --run src/api
 - [ ] **步骤 5：提交 API 合同**
 
 ```bash
-git add python-backend/src/interview_guide/core python-backend/scripts/export_openapi.py python-backend/tests/contract frontend/openapi.json frontend/src/api frontend/package.json frontend/package-lock.json
+git add python-backend/src/interview_guide/core python-backend/scripts/export_openapi.py python-backend/tests/contract frontend/openapi.json frontend/src/api frontend/package.json frontend/pnpm-lock.yaml
 git commit -m "feat: define typed HTTP and SSE contracts"
 ```
 

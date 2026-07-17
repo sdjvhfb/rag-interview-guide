@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 将 FastAPI、Vue、Celery 和依赖服务容器化，建立 Nginx、观测、备份恢复、全链路 E2E、性能基线和生产发布门禁。
+**Goal:** 将 FastAPI、React、Celery 和依赖服务容器化，建立 Nginx、观测、备份恢复、全链路 E2E、性能基线和生产发布门禁。
 
 **Architecture:** Frontend、Web、Worker 和 Dispatcher 使用独立容器与扩缩容策略。Alembic 由独立 migration job 执行；Nginx 提供同源入口、静态资源和 SSE 代理；OpenTelemetry/Prometheus/结构化日志贯穿 HTTP、Celery、LangGraph 和外部调用。
 
@@ -51,11 +51,11 @@ The generated config must show distinct Web, Worker and Dispatcher commands; onl
 
 - [ ] **Step 3: Build production images**
 
-Backend uses multi-stage Python 3.13 slim, installs `uv.lock` with production dependencies, copies package resources and runs as an unprivileged user. Frontend builds with `npm ci && npm run build` and serves immutable hashed assets from Nginx.
+Backend uses multi-stage Python 3.13 slim, installs `uv.lock` with production dependencies, copies package resources and runs as an unprivileged user. Frontend builds with `pnpm install --frozen-lockfile && pnpm run build` and serves immutable hashed assets from Nginx.
 
 - [ ] **Step 4: Configure same-origin Nginx**
 
-Route `/api/` and `/health/` to Web and all other routes to Vue history fallback. For SSE set `proxy_buffering off`, `proxy_cache off`, `X-Accel-Buffering no`, sufficient `proxy_read_timeout` and HTTP/1.1. Set explicit upload body limit and security headers.
+Route `/api/` and `/health/` to Web and all other routes to React history fallback. For SSE set `proxy_buffering off`, `proxy_cache off`, `X-Accel-Buffering no`, sufficient `proxy_read_timeout` and HTTP/1.1. Set explicit upload body limit and security headers.
 
 - [ ] **Step 5: Run container smoke**
 
@@ -158,7 +158,7 @@ Using Fake LLM/Embedding, Playwright performs registration/login, Provider setup
 
 - [ ] **Step 2: Write crash-recovery E2E**
 
-Restart Dispatcher after database commit but before publish, restart Worker during a checkpointed graph, deliver the same Celery task twice, refresh Vue during every active job and temporarily stop S3/Redis. Verify recovery, bounded failure and no duplicate business rows.
+Restart Dispatcher after database commit but before publish, restart Worker during a checkpointed graph, deliver the same Celery task twice, refresh React during every active job and temporarily stop S3/Redis. Verify recovery, bounded failure and no duplicate business rows.
 
 - [ ] **Step 3: Define performance baselines**
 

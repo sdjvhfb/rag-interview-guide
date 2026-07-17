@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 建立可启动的 FastAPI 后端、Vue 前端、认证、统一 HTTP/SSE 合同、异步数据库和 Transactional Outbox 基线。
+**Goal:** 建立可启动的 FastAPI 后端、React 前端、认证、统一 HTTP/SSE 合同、异步数据库和 Transactional Outbox 基线。
 
-**Architecture:** FastAPI 使用 application factory 和依赖注入；Vue 通过 OpenAPI generated types 调用 API。PostgreSQL 保存用户、刷新令牌、任务和 Outbox，所有后续模块建立在同一错误、身份和事务边界之上。
+**Architecture:** FastAPI 使用 application factory 和依赖注入；React 通过 OpenAPI generated types 调用 API。PostgreSQL 保存用户、刷新令牌、任务和 Outbox，所有后续模块建立在同一错误、身份和事务边界之上。
 
-**Tech Stack:** Python 3.13、FastAPI、Pydantic v2、SQLAlchemy 2 async、Alembic、PostgreSQL、PyJWT、pwdlib、Vue 3、TypeScript、Vite、Pinia、Vue Router、Element Plus、pytest、Vitest、Playwright。
+**Tech Stack:** Python 3.13、FastAPI、Pydantic v2、SQLAlchemy 2 async、Alembic、PostgreSQL、PyJWT、pwdlib、React 18、TypeScript、Vite、React hooks and Context、React Router、Tailwind CSS、lucide-react、pytest、Vitest、Playwright。
 
 **Master Plan:** [Python Resume Analysis and Mock Interview Platform](./2026-07-16-python-resume-interview-platform.md)
 
@@ -20,7 +20,7 @@
 
 ---
 
-### Task 1: Scaffold FastAPI and Vue Workspaces
+### Task 1: Scaffold FastAPI and React Workspaces
 
 **Files:**
 - Create: `python-backend/pyproject.toml`
@@ -32,23 +32,25 @@
 - Create: `python-backend/tests/unit/test_app_bootstrap.py`
 - Create: `python-backend/.env.example`
 - Create: `frontend/package.json`
-- Create: `frontend/package-lock.json`
+- Create: `frontend/pnpm-lock.yaml`
 - Create: `frontend/index.html`
 - Create: `frontend/tsconfig.json`
 - Create: `frontend/tsconfig.app.json`
-- Create: `frontend/src/env.d.ts`
-- Create: `frontend/src/main.ts`
-- Create: `frontend/src/App.vue`
-- Create: `frontend/src/router/index.ts`
-- Create: `frontend/src/views/HomeView.vue`
+- Create: `frontend/src/vite-env.d.ts`
+- Create: `frontend/src/main.tsx`
+- Create: `frontend/src/App.tsx`
+- Create: `frontend/src/constants/routes.ts`
+- Create: `frontend/src/pages/HomePage.tsx`
 - Create: `frontend/src/api/client.ts`
+- Create: `frontend/src/types/index.ts`
+- Create: `frontend/src/hooks/useAuth.ts`
 - Create: `frontend/vite.config.ts`
 - Create: `frontend/src/__tests__/app.spec.ts`
 - Modify: `.gitignore`
 
 **Interfaces:**
 - Produces: `create_app(settings: Settings | None = None) -> FastAPI`.
-- Produces: Vue application root, router and typed API base client.
+- Produces: React application root, router and typed API base client.
 
 - [ ] **Step 1: Write failing backend bootstrap test**
 
@@ -64,15 +66,20 @@ def test_liveness_endpoint() -> None:
     assert response.json() == {"status": "ok"}
 ```
 
-- [ ] **Step 2: Write failing Vue bootstrap test**
+- [ ] **Step 2: Write failing React bootstrap test**
 
 ```ts
-import { mount } from '@vue/test-utils'
-import App from '../App.vue'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import App from '../App'
 
 it('renders the platform shell', () => {
-  const wrapper = mount(App, { global: { stubs: ['router-view'] } })
-  expect(wrapper.text()).toContain('简历分析与模拟面试')
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  )
+  expect(screen.getByText('简历分析与模拟面试')).toBeInTheDocument()
 })
 ```
 
@@ -80,13 +87,13 @@ it('renders the platform shell', () => {
 
 Backend dependencies include FastAPI, Uvicorn, Pydantic, pydantic-settings, SQLAlchemy asyncio, asyncpg, Alembic, psycopg, Celery, redis, LangChain, LangGraph, pgvector, boto3, cryptography, PyJWT, pwdlib with Argon2, PyMuPDF, python-docx, ReportLab, python-multipart, sse-starlette, structlog and orjson. Development dependencies include pytest, pytest-asyncio, HTTPX, Ruff, mypy and Testcontainers. Use bounded compatible ranges and commit `uv.lock`.
 
-Frontend dependencies include Vue 3, Vue Router, Pinia, Element Plus and Axios only for ordinary JSON requests; stream requests use native Fetch. Development dependencies include TypeScript, Vite, Vitest, Vue Test Utils, jsdom, Playwright, ESLint and Prettier. Commit `package-lock.json`.
+Frontend dependencies include React 18, React Router, Tailwind CSS, lucide-react and Axios only for ordinary JSON requests; stream requests use native Fetch. Development dependencies include TypeScript, Vite, Vitest, React Testing Library, jsdom, Playwright, ESLint and Prettier. Follow Snailclimb/interview-guide's `frontend/src/api`, `types`, `pages`, `components`, `hooks` and `constants` layout. Commit `pnpm-lock.yaml`.
 
 Run:
 
 ```bash
 cd python-backend && uv sync && uv run pytest tests/unit/test_app_bootstrap.py -v
-cd ../frontend && npm install && npm run test:unit -- --run
+cd ../frontend && pnpm install && pnpm run test:unit -- --run
 ```
 
 Expected: both tests fail because the application roots are not implemented.
@@ -118,9 +125,9 @@ uv run ruff check src tests
 uv run mypy src
 
 cd ../frontend
-npm run typecheck
-npm run test:unit -- --run
-npm run build
+pnpm run typecheck
+pnpm run test:unit -- --run
+pnpm run build
 ```
 
 Expected: every command exits 0.
@@ -129,7 +136,7 @@ Expected: every command exits 0.
 
 ```bash
 git add .gitignore python-backend frontend
-git commit -m "feat: scaffold FastAPI and Vue platform"
+git commit -m "feat: scaffold FastAPI and React platform"
 ```
 
 ---
@@ -146,19 +153,19 @@ git commit -m "feat: scaffold FastAPI and Vue platform"
 - Create: `python-backend/src/interview_guide/core/security.py`
 - Create: `python-backend/src/interview_guide/core/request_context.py`
 - Create: `python-backend/tests/api/test_auth.py`
-- Create: `frontend/src/modules/auth/api.ts`
-- Create: `frontend/src/modules/auth/store.ts`
-- Create: `frontend/src/modules/auth/types.ts`
-- Create: `frontend/src/views/LoginView.vue`
-- Create: `frontend/src/views/RegisterView.vue`
-- Create: `frontend/src/modules/auth/__tests__/store.spec.ts`
+- Create: `frontend/src/api/auth.ts`
+- Create: `frontend/src/hooks/useAuth.ts`
+- Create: `frontend/src/types/auth.ts`
+- Create: `frontend/src/pages/LoginPage.tsx`
+- Create: `frontend/src/pages/RegisterPage.tsx`
+- Create: `frontend/src/hooks/__tests__/useAuth.spec.ts`
 - Modify: `python-backend/src/interview_guide/api/router.py`
-- Modify: `frontend/src/router/index.ts`
+- Modify: `frontend/src/constants/routes.ts`
 
 **Interfaces:**
 - Produces: `CurrentUser` dependency and `require_user() -> User`.
 - Produces: `/api/auth/register`, `/login`, `/refresh`, `/logout`, `/me`.
-- Produces: Pinia `useAuthStore()` with in-memory access token and refresh-cookie flow.
+- Produces: React `AuthContext` and `useAuth()` hook with in-memory access token and refresh-cookie flow.
 
 - [ ] **Step 1: Write failing auth API tests**
 
@@ -172,21 +179,21 @@ def test_login_sets_refresh_cookie(client: TestClient, registered_user: User) ->
     assert "HttpOnly" in response.headers["set-cookie"]
 ```
 
-- [ ] **Step 2: Write failing frontend auth-store test**
+- [ ] **Step 2: Write failing frontend auth hook test**
 
 ```ts
 it('refreshes once after a 401 and retries the original request', async () => {
-  const store = useAuthStore()
-  await store.login('user@example.com', 'correct-horse')
-  expect(store.user?.email).toBe('user@example.com')
+  const auth = renderUseAuth()
+  await auth.login('user@example.com', 'correct-horse')
+  expect(auth.user?.email).toBe('user@example.com')
 })
 ```
 
-- [ ] **Step 3: Run tests and confirm missing routes/stores**
+- [ ] **Step 3: Run tests and confirm missing routes/hooks**
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_auth.py -v
-cd ../frontend && npm run test:unit -- --run src/modules/auth/__tests__/store.spec.ts
+cd ../frontend && pnpm run test:unit -- --run src/hooks/__tests__/useAuth.spec.ts
 ```
 
 Expected: 404/import failures.
@@ -207,15 +214,15 @@ async def require_user(credentials: HTTPAuthorizationCredentials = Depends(beare
 
 Store only a hash of each refresh token with family ID, expiry and revocation timestamp. Add request middleware that accepts or creates `request_id`, binds it to structlog context and returns `X-Request-ID`.
 
-- [ ] **Step 5: Implement Vue authentication flow**
+- [ ] **Step 5: Implement React authentication flow**
 
-Keep access tokens only in Pinia memory. On application boot call refresh with credentials included, install a single retry interceptor, and protect authenticated routes with a router guard. Never write tokens to localStorage.
+Keep access tokens only in `AuthContext` memory. On application boot call refresh with credentials included, install a single retry interceptor, and protect authenticated routes with a React Router guard. Never write tokens to localStorage.
 
 - [ ] **Step 6: Verify authentication**
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_auth.py -v
-cd ../frontend && npm run typecheck && npm run test:unit -- --run src/modules/auth
+cd ../frontend && pnpm run typecheck && pnpm run test:unit -- --run src/hooks src/api
 ```
 
 Expected: PASS.
@@ -223,7 +230,7 @@ Expected: PASS.
 - [ ] **Step 7: Commit authentication**
 
 ```bash
-git add python-backend/src/interview_guide/modules/auth python-backend/src/interview_guide/core python-backend/tests/api frontend/src/modules/auth frontend/src/views frontend/src/router
+git add python-backend/src/interview_guide/modules/auth python-backend/src/interview_guide/core python-backend/tests/api frontend/src/api frontend/src/hooks frontend/src/types frontend/src/pages frontend/src/constants
 git commit -m "feat: add secure user authentication"
 ```
 
@@ -295,7 +302,7 @@ Add `openapi-typescript` as a frontend development dependency. `python-backend/s
 
 ```bash
 cd python-backend && uv run pytest tests/contract -v
-cd ../frontend && npm run api:generate && npm run test:unit -- --run src/api
+cd ../frontend && pnpm run api:generate && pnpm run test:unit -- --run src/api
 ```
 
 Expected: all tests pass and generated types compile.
@@ -303,7 +310,7 @@ Expected: all tests pass and generated types compile.
 - [ ] **Step 5: Commit API contracts**
 
 ```bash
-git add python-backend/src/interview_guide/core python-backend/scripts/export_openapi.py python-backend/tests/contract frontend/openapi.json frontend/src/api frontend/package.json frontend/package-lock.json
+git add python-backend/src/interview_guide/core python-backend/scripts/export_openapi.py python-backend/tests/contract frontend/openapi.json frontend/src/api frontend/package.json frontend/pnpm-lock.yaml
 git commit -m "feat: define typed HTTP and SSE contracts"
 ```
 

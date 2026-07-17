@@ -2,17 +2,17 @@
 
 > **面向智能体执行者：** 必须使用 `superpowers:subagent-driven-development`（推荐）或 `superpowers:executing-plans`，逐项执行本计划。步骤使用复选框（`- [ ]`）语法跟踪。
 
-**目标：** 实现安全简历上传、可靠异步解析/分析、任务进度、结构化报告、导出和 Vue 用户界面。
+**目标：** 实现安全简历上传、可靠异步解析/分析、任务进度、结构化报告、导出和 React 用户界面。
 
-**架构：** Web 请求只校验、上传对象并在一个事务中创建 Resume、Job 和 Outbox。Celery Worker 运行版本化 LangGraph；业务表保存分析结果，Vue 通过任务接口轮询进度并展示报告。
+**架构：** Web 请求只校验、上传对象并在一个事务中创建 Resume、Job 和 Outbox。Celery Worker 运行版本化 LangGraph；业务表保存分析结果，React 通过任务接口轮询进度并展示报告。
 
-**技术栈：** FastAPI、Celery、LangGraph、Pydantic structured output、PostgreSQL、S3/RustFS、PyMuPDF、python-docx、ReportLab、Vue 3、Element Plus、Playwright。
+**技术栈：** FastAPI、Celery、LangGraph、Pydantic structured output、PostgreSQL、S3/RustFS、PyMuPDF、python-docx、ReportLab、React 18、Tailwind CSS、lucide-react、Playwright。
 
 **总计划：** [Python 简历分析与模拟面试平台](./2026-07-16-python-resume-interview-platform-zh-CN.md)
 
 **前置依赖：** 完成 Tasks 1-9。
 
-**产出：** Resume API、analysis workflow、Celery task、进度/报告 API、Vue 简历页面和浏览器 E2E。
+**产出：** Resume API、analysis workflow、Celery task、进度/报告 API、React 简历页面和浏览器 E2E。
 
 ## 全局约束
 
@@ -32,8 +32,8 @@
 - 新建： `frontend/src/modules/resumes/api.ts`
 - 新建： `frontend/src/modules/resumes/store.ts`
 - 新建： `frontend/src/modules/resumes/types.ts`
-- 新建： `frontend/src/views/ResumeListView.vue`
-- 新建： `frontend/src/modules/resumes/components/ResumeUploader.vue`
+- 新建： `frontend/src/pages/ResumeListPage.tsx`
+- 新建： `frontend/src/modules/resumes/components/ResumeUploader.tsx`
 - 新建： `frontend/src/modules/resumes/__tests__/uploader.spec.ts`
 - 修改： `python-backend/src/interview_guide/api/router.py`
 
@@ -49,7 +49,7 @@
 
 断言一次上传只产生一个 Resume、一个 version-1 Job 和一条 Outbox 记录。模拟对象上传后的回滚，并验证补偿操作删除对象。模拟使用相同幂等键的重复 HTTP 重试，并返回原始 JobRef。
 
-- [ ] **步骤 3：编写失败的 Vue 上传器测试**
+- [ ] **步骤 3：编写失败的 React 上传器测试**
 
 测试拖放、客户端大小/类型提示、进度、202 JobRef 处理、重复错误，以及不会重复提交的重试。
 
@@ -65,7 +65,7 @@
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_resume_upload.py tests/integration/test_resume_outbox.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/resumes
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/resumes
 ```
 
 预期：通过。
@@ -73,7 +73,7 @@ cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit
 - [ ] **步骤 7：提交上传流程**
 
 ```bash
-git add python-backend/src/interview_guide/modules/resume python-backend/alembic/versions/0003_resume_constraints.py python-backend/tests frontend/src/modules/resumes frontend/src/views/ResumeListView.vue frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/resume python-backend/alembic/versions/0003_resume_constraints.py python-backend/tests frontend/src/modules/resumes frontend/src/pages/ResumeListPage.tsx frontend/src/api/generated.ts
 git commit -m "feat: add reliable resume uploads"
 ```
 
@@ -147,17 +147,17 @@ git commit -m "feat: add resume analysis workflow"
 - 新建： `python-backend/src/interview_guide/modules/resume/report_service.py`
 - 新建： `python-backend/tests/api/test_resume_reports.py`
 - 新建： `python-backend/tests/integration/test_resume_cleanup.py`
-- 新建： `frontend/src/views/ResumeDetailView.vue`
-- 新建： `frontend/src/modules/resumes/components/AnalysisProgress.vue`
-- 新建： `frontend/src/modules/resumes/components/ResumeReport.vue`
-- 新建： `frontend/src/modules/resumes/components/ResumeEditor.vue`
+- 新建： `frontend/src/pages/ResumeDetailPage.tsx`
+- 新建： `frontend/src/modules/resumes/components/AnalysisProgress.tsx`
+- 新建： `frontend/src/modules/resumes/components/ResumeReport.tsx`
+- 新建： `frontend/src/modules/resumes/components/ResumeEditor.tsx`
 - 新建： `frontend/src/modules/resumes/__tests__/report.spec.ts`
 - 新建： `frontend/tests/e2e/resume-analysis.spec.ts`
 - 修改： `python-backend/src/interview_guide/modules/resume/router.py`
 
 **接口：**
 - 产出：任务进度、当前/版本化分析、用户更正、PDF 导出、重试和删除状态 API。
-- 产出：完整的简历 Vue 流程。
+- 产出：完整的简历 React 流程。
 
 - [ ] **步骤 1：编写失败的报告 API 测试**
 
@@ -167,7 +167,7 @@ git commit -m "feat: add resume analysis workflow"
 
 清理任务在最终设置 tombstone/删除前，清除 S3 源文件、导出文件、分析、checkpoint 和相关向量。每一步都幂等；S3 部分失败时保留 `DELETING`，并可重放。
 
-- [ ] **步骤 3：编写失败的 Vue 与 Playwright 测试**
+- [ ] **步骤 3：编写失败的 React 与 Playwright 测试**
 
 使用会发出进度的 Fake Worker。验证上传 -> 进度 -> 报告、刷新/恢复、失败/重试、编辑冲突、PDF 下载和删除。浏览器刷新必须从 API 重建状态，而不是使用 localStorage。
 
@@ -179,7 +179,7 @@ git commit -m "feat: add resume analysis workflow"
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_resume_reports.py tests/integration/test_resume_cleanup.py tests/integration/test_resume_analysis_graph.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/resumes && npx playwright test tests/e2e/resume-analysis.spec.ts
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/resumes && pnpm exec playwright test tests/e2e/resume-analysis.spec.ts
 ```
 
 预期：通过。
@@ -187,6 +187,6 @@ cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit
 - [ ] **步骤 6：提交简历 UI 与报告**
 
 ```bash
-git add python-backend/src/interview_guide/modules/resume python-backend/tests frontend/src/modules/resumes frontend/src/views/ResumeDetailView.vue frontend/tests/e2e/resume-analysis.spec.ts frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/resume python-backend/tests frontend/src/modules/resumes frontend/src/pages/ResumeDetailPage.tsx frontend/tests/e2e/resume-analysis.spec.ts frontend/src/api/generated.ts
 git commit -m "feat: complete resume analysis experience"
 ```

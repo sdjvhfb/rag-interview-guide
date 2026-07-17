@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 使用 Python 原生 SQLAlchemy/pgvector 实现知识库摄取、版本化向量发布、检索、RAG SSE 会话和 Vue 知识库界面。
+**Goal:** 使用 Python 原生 SQLAlchemy/pgvector 实现知识库摄取、版本化向量发布、检索、RAG SSE 会话和 React 知识库界面。
 
 **Architecture:** 知识文档通过 Celery + LangGraph 异步解析、切块和 Embedding；pending chunks 全部成功后原子 promote。Web 进程负责权限过滤、检索和可取消的 SSE 生成，PostgreSQL 保存消息、引用和完成状态。
 
-**Tech Stack:** pgvector-python、SQLAlchemy 2、Alembic、LangChain Documents/Embeddings、LangGraph、Celery、SSE-Starlette、Vue 3、Pinia、Element Plus、Vitest、Playwright。
+**Tech Stack:** pgvector-python、SQLAlchemy 2、Alembic、LangChain Documents/Embeddings、LangGraph、Celery、SSE-Starlette、React 18、React hooks and Context、React Virtuoso、react-markdown、Tailwind CSS、lucide-react、Vitest、Playwright。
 
 **Master Plan:** [Python Resume Analysis and Mock Interview Platform](./2026-07-16-python-resume-interview-platform.md)
 
@@ -79,7 +79,7 @@ git commit -m "feat: add versioned pgvector ingestion"
 
 ---
 
-### Task 16: Implement Knowledge Base Management API and Vue UI
+### Task 16: Implement Knowledge Base Management API and React UI
 
 **Files:**
 - Create: `python-backend/src/interview_guide/modules/knowledge_base/schemas.py`
@@ -90,11 +90,11 @@ git commit -m "feat: add versioned pgvector ingestion"
 - Create: `frontend/src/modules/knowledge/api.ts`
 - Create: `frontend/src/modules/knowledge/store.ts`
 - Create: `frontend/src/modules/knowledge/types.ts`
-- Create: `frontend/src/views/KnowledgeBaseListView.vue`
-- Create: `frontend/src/views/KnowledgeBaseDetailView.vue`
-- Create: `frontend/src/modules/knowledge/components/KnowledgeUploader.vue`
-- Create: `frontend/src/modules/knowledge/components/DocumentTable.vue`
-- Create: `frontend/src/modules/knowledge/components/IngestionProgress.vue`
+- Create: `frontend/src/pages/KnowledgeBaseListPage.tsx`
+- Create: `frontend/src/pages/KnowledgeBaseDetailPage.tsx`
+- Create: `frontend/src/modules/knowledge/components/KnowledgeUploader.tsx`
+- Create: `frontend/src/modules/knowledge/components/DocumentTable.tsx`
+- Create: `frontend/src/modules/knowledge/components/IngestionProgress.tsx`
 - Create: `frontend/src/modules/knowledge/__tests__/knowledge.spec.ts`
 - Create: `frontend/tests/e2e/knowledge-base.spec.ts`
 - Modify: `python-backend/src/interview_guide/api/router.py`
@@ -110,19 +110,19 @@ Cover create/list/detail/update/delete, category/tag filters, document upload, 2
 
 Verify cleanup removes documents, S3 objects, pending/active vectors, RAG selection links and checkpoints idempotently. Active chat messages retain citation snapshots but no live foreign keys to deleted chunks.
 
-- [ ] **Step 3: Write failing Vue and E2E tests**
+- [ ] **Step 3: Write failing React and E2E tests**
 
 Test multiple upload, per-document progress, failed retry, filters, stats, re-index and delete confirmation. Playwright refreshes mid-ingestion and restores progress from the API.
 
-- [ ] **Step 4: Implement services, routes and Vue module**
+- [ ] **Step 4: Implement services, routes and React module**
 
-Every Repository call includes owner ID. API returns JobRef for ingestion and cleanup. UI polls only visible active jobs, pauses polling in background tabs and never treats local Pinia state as authoritative.
+Every Repository call includes owner ID. API returns JobRef for ingestion and cleanup. UI polls only visible active jobs, pauses polling in background tabs and never treats local React hooks and Context state as authoritative.
 
 - [ ] **Step 5: Verify knowledge management**
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_knowledge_base_api.py tests/integration/test_knowledge_cleanup.py tests/integration/test_knowledge_ingestion.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/knowledge && npx playwright test tests/e2e/knowledge-base.spec.ts
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/knowledge && pnpm exec playwright test tests/e2e/knowledge-base.spec.ts
 ```
 
 Expected: PASS.
@@ -130,13 +130,13 @@ Expected: PASS.
 - [ ] **Step 6: Commit knowledge management**
 
 ```bash
-git add python-backend/src/interview_guide/modules/knowledge_base python-backend/tests frontend/src/modules/knowledge frontend/src/views/KnowledgeBaseListView.vue frontend/src/views/KnowledgeBaseDetailView.vue frontend/tests/e2e/knowledge-base.spec.ts frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/knowledge_base python-backend/tests frontend/src/modules/knowledge frontend/src/pages/KnowledgeBaseListPage.tsx frontend/src/pages/KnowledgeBaseDetailPage.tsx frontend/tests/e2e/knowledge-base.spec.ts frontend/src/api/generated.ts
 git commit -m "feat: add knowledge base management"
 ```
 
 ---
 
-### Task 17: Implement RAG Sessions, Typed SSE and Vue Chat
+### Task 17: Implement RAG Sessions, Typed SSE and React Chat
 
 **Files:**
 - Create: `python-backend/src/interview_guide/modules/knowledge_base/rag_graph.py`
@@ -151,11 +151,11 @@ git commit -m "feat: add knowledge base management"
 - Create: `frontend/src/modules/rag/api.ts`
 - Create: `frontend/src/modules/rag/store.ts`
 - Create: `frontend/src/modules/rag/types.ts`
-- Create: `frontend/src/views/RagChatView.vue`
-- Create: `frontend/src/modules/rag/components/ChatSessionList.vue`
-- Create: `frontend/src/modules/rag/components/ChatComposer.vue`
-- Create: `frontend/src/modules/rag/components/StreamingAnswer.vue`
-- Create: `frontend/src/modules/rag/components/CitationList.vue`
+- Create: `frontend/src/pages/RagChatPage.tsx`
+- Create: `frontend/src/modules/rag/components/ChatSessionList.tsx`
+- Create: `frontend/src/modules/rag/components/ChatComposer.tsx`
+- Create: `frontend/src/modules/rag/components/StreamingAnswer.tsx`
+- Create: `frontend/src/modules/rag/components/CitationList.tsx`
 - Create: `frontend/src/modules/rag/__tests__/stream.spec.ts`
 - Create: `frontend/tests/e2e/rag-chat.spec.ts`
 - Modify: `python-backend/src/interview_guide/api/router.py`
@@ -176,7 +176,7 @@ Nodes are `load_session`, `persist_user_message`, `rewrite_query`, `retrieve_own
 
 Disconnect/AbortSignal cancels generation, closes the model iterator and marks assistant message `PARTIAL`. Error after content produces SSE error rather than changing HTTP status. Retry creates a new assistant message linked to the failed attempt.
 
-- [ ] **Step 4: Write failing Vue stream tests**
+- [ ] **Step 4: Write failing React stream tests**
 
 Feed shared fixtures in single-byte and arbitrary chunks. Verify content aggregation, deduplicated event IDs, citation rendering, cancellation, retry and browser refresh loading persisted partial messages.
 
@@ -184,15 +184,15 @@ Feed shared fixtures in single-byte and arbitrary chunks. Verify content aggrega
 
 Do not hold an AsyncSession transaction while retrieving or streaming. Persist user and placeholder assistant message first. `thread_id=rag:{session_id}`. Use `request.is_disconnected()` and generator cancellation to stop upstream work.
 
-- [ ] **Step 6: Implement Vue chat**
+- [ ] **Step 6: Implement React chat**
 
-Use native Fetch/ReadableStream, not EventSource, because the stream request is POST with a JSON body. Keep stream state in a Pinia store but restore canonical messages from API on navigation/refresh.
+Use native Fetch/ReadableStream, not EventSource, because the stream request is POST with a JSON body. Keep stream state in a React hooks and Context state but restore canonical messages from API on navigation/refresh.
 
 - [ ] **Step 7: Verify RAG end to end**
 
 ```bash
 cd python-backend && uv run pytest tests/contract/test_rag_sse.py tests/integration/test_rag_graph.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/rag src/api && npx playwright test tests/e2e/rag-chat.spec.ts
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/rag src/api && pnpm exec playwright test tests/e2e/rag-chat.spec.ts
 ```
 
 Expected: PASS.
@@ -200,6 +200,6 @@ Expected: PASS.
 - [ ] **Step 8: Commit RAG feature**
 
 ```bash
-git add python-backend/src/interview_guide/modules/knowledge_base python-backend/src/interview_guide/resources/prompts python-backend/tests frontend/src/modules/rag frontend/src/views/RagChatView.vue frontend/tests/e2e/rag-chat.spec.ts frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/knowledge_base python-backend/src/interview_guide/resources/prompts python-backend/tests frontend/src/modules/rag frontend/src/pages/RagChatPage.tsx frontend/tests/e2e/rag-chat.spec.ts frontend/src/api/generated.ts
 git commit -m "feat: add streaming RAG chat"
 ```

@@ -2,17 +2,17 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 实现安全简历上传、可靠异步解析/分析、任务进度、结构化报告、导出和 Vue 用户界面。
+**Goal:** 实现安全简历上传、可靠异步解析/分析、任务进度、结构化报告、导出和 React 用户界面。
 
-**Architecture:** Web 请求只校验、上传对象并在一个事务中创建 Resume、Job 和 Outbox。Celery Worker 运行版本化 LangGraph；业务表保存分析结果，Vue 通过任务接口轮询进度并展示报告。
+**Architecture:** Web 请求只校验、上传对象并在一个事务中创建 Resume、Job 和 Outbox。Celery Worker 运行版本化 LangGraph；业务表保存分析结果，React 通过任务接口轮询进度并展示报告。
 
-**Tech Stack:** FastAPI、Celery、LangGraph、Pydantic structured output、PostgreSQL、S3/RustFS、PyMuPDF、python-docx、ReportLab、Vue 3、Element Plus、Playwright。
+**Tech Stack:** FastAPI、Celery、LangGraph、Pydantic structured output、PostgreSQL、S3/RustFS、PyMuPDF、python-docx、ReportLab、React 18、Tailwind CSS、lucide-react、Playwright。
 
 **Master Plan:** [Python Resume Analysis and Mock Interview Platform](./2026-07-16-python-resume-interview-platform.md)
 
 **Depends on:** 完成 Tasks 1-9。
 
-**Produces:** Resume API、analysis workflow、Celery task、进度/报告 API、Vue 简历页面和浏览器 E2E。
+**Produces:** Resume API、analysis workflow、Celery task、进度/报告 API、React 简历页面和浏览器 E2E。
 
 ## Global Constraints
 
@@ -32,8 +32,8 @@
 - Create: `frontend/src/modules/resumes/api.ts`
 - Create: `frontend/src/modules/resumes/store.ts`
 - Create: `frontend/src/modules/resumes/types.ts`
-- Create: `frontend/src/views/ResumeListView.vue`
-- Create: `frontend/src/modules/resumes/components/ResumeUploader.vue`
+- Create: `frontend/src/pages/ResumeListPage.tsx`
+- Create: `frontend/src/modules/resumes/components/ResumeUploader.tsx`
 - Create: `frontend/src/modules/resumes/__tests__/uploader.spec.ts`
 - Modify: `python-backend/src/interview_guide/api/router.py`
 
@@ -49,7 +49,7 @@ Cover PDF/DOCX/TXT/Markdown, unsupported type 422, spoofed MIME 422, oversized f
 
 Assert one upload produces exactly one Resume, one version-1 Job and one Outbox row. Simulate rollback after object upload and verify compensation deletes the object. Simulate duplicate HTTP retry with the same idempotency key and return the original JobRef.
 
-- [ ] **Step 3: Write failing Vue uploader test**
+- [ ] **Step 3: Write failing React uploader test**
 
 Test drag/drop, client size/type hints, progress, 202 JobRef handling, duplicate error and retry without duplicate submission.
 
@@ -65,7 +65,7 @@ Delete marks the resume `DELETING` and creates a cleanup job rather than synchro
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_resume_upload.py tests/integration/test_resume_outbox.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/resumes
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/resumes
 ```
 
 Expected: PASS.
@@ -73,7 +73,7 @@ Expected: PASS.
 - [ ] **Step 7: Commit upload flow**
 
 ```bash
-git add python-backend/src/interview_guide/modules/resume python-backend/alembic/versions/0003_resume_constraints.py python-backend/tests frontend/src/modules/resumes frontend/src/views/ResumeListView.vue frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/resume python-backend/alembic/versions/0003_resume_constraints.py python-backend/tests frontend/src/modules/resumes frontend/src/pages/ResumeListPage.tsx frontend/src/api/generated.ts
 git commit -m "feat: add reliable resume uploads"
 ```
 
@@ -147,17 +147,17 @@ git commit -m "feat: add resume analysis workflow"
 - Create: `python-backend/src/interview_guide/modules/resume/report_service.py`
 - Create: `python-backend/tests/api/test_resume_reports.py`
 - Create: `python-backend/tests/integration/test_resume_cleanup.py`
-- Create: `frontend/src/views/ResumeDetailView.vue`
-- Create: `frontend/src/modules/resumes/components/AnalysisProgress.vue`
-- Create: `frontend/src/modules/resumes/components/ResumeReport.vue`
-- Create: `frontend/src/modules/resumes/components/ResumeEditor.vue`
+- Create: `frontend/src/pages/ResumeDetailPage.tsx`
+- Create: `frontend/src/modules/resumes/components/AnalysisProgress.tsx`
+- Create: `frontend/src/modules/resumes/components/ResumeReport.tsx`
+- Create: `frontend/src/modules/resumes/components/ResumeEditor.tsx`
 - Create: `frontend/src/modules/resumes/__tests__/report.spec.ts`
 - Create: `frontend/tests/e2e/resume-analysis.spec.ts`
 - Modify: `python-backend/src/interview_guide/modules/resume/router.py`
 
 **Interfaces:**
 - Produces: job progress, current/versioned analysis, user corrections, PDF export, retry and delete status APIs.
-- Produces: complete Resume Vue flow.
+- Produces: complete Resume React flow.
 
 - [ ] **Step 1: Write failing report API tests**
 
@@ -167,7 +167,7 @@ Cover polling progress, completed payload, failed ProblemDetail, version history
 
 Cleanup job deletes S3 source, exports, analyses, checkpoints and related vectors before final tombstone/removal. Each step is idempotent; partial S3 failure leaves `DELETING` and can be replayed.
 
-- [ ] **Step 3: Write failing Vue and Playwright tests**
+- [ ] **Step 3: Write failing React and Playwright tests**
 
 Use a fake worker that emits progress. Verify upload -> progress -> report, refresh/resume, failure/retry, edit conflict, PDF download and delete. Browser refresh must reconstruct state from API, not localStorage.
 
@@ -179,7 +179,7 @@ Poll active jobs with exponential client interval capped at five seconds and sto
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_resume_reports.py tests/integration/test_resume_cleanup.py tests/integration/test_resume_analysis_graph.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/resumes && npx playwright test tests/e2e/resume-analysis.spec.ts
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/resumes && pnpm exec playwright test tests/e2e/resume-analysis.spec.ts
 ```
 
 Expected: PASS.
@@ -187,6 +187,6 @@ Expected: PASS.
 - [ ] **Step 6: Commit resume UI and reports**
 
 ```bash
-git add python-backend/src/interview_guide/modules/resume python-backend/tests frontend/src/modules/resumes frontend/src/views/ResumeDetailView.vue frontend/tests/e2e/resume-analysis.spec.ts frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/resume python-backend/tests frontend/src/modules/resumes frontend/src/pages/ResumeDetailPage.tsx frontend/tests/e2e/resume-analysis.spec.ts frontend/src/api/generated.ts
 git commit -m "feat: complete resume analysis experience"
 ```

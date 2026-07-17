@@ -2,7 +2,7 @@
 
 > **面向智能体执行者：** 必须使用 `superpowers:subagent-driven-development`（推荐）或 `superpowers:executing-plans`，逐项执行本计划。步骤使用复选框（`- [ ]`）语法跟踪。
 
-**目标：** 将 FastAPI、Vue、Celery 和依赖服务容器化，建立 Nginx、观测、备份恢复、全链路 E2E、性能基线和生产发布门禁。
+**目标：** 将 FastAPI、React、Celery 和依赖服务容器化，建立 Nginx、观测、备份恢复、全链路 E2E、性能基线和生产发布门禁。
 
 **架构：** Frontend、Web、Worker 和 Dispatcher 使用独立容器与扩缩容策略。Alembic 由独立 migration job 执行；Nginx 提供同源入口、静态资源和 SSE 代理；OpenTelemetry/Prometheus/结构化日志贯穿 HTTP、Celery、LangGraph 和外部调用。
 
@@ -51,11 +51,11 @@ docker compose -f docker-compose.yml config
 
 - [ ] **步骤 3：构建生产镜像**
 
-后端使用多阶段 Python 3.13 slim 镜像，根据 `uv.lock` 安装生产依赖，复制包资源，并以非特权用户运行。前端使用 `npm ci && npm run build` 构建，由 Nginx 提供不可变哈希资源。
+后端使用多阶段 Python 3.13 slim 镜像，根据 `uv.lock` 安装生产依赖，复制包资源，并以非特权用户运行。前端使用 `pnpm install --frozen-lockfile && pnpm run build` 构建，由 Nginx 提供不可变哈希资源。
 
 - [ ] **步骤 4：配置同源 Nginx**
 
-将 `/api/` 和 `/health/` 路由到 Web，其余所有路由使用 Vue history fallback。SSE 配置 `proxy_buffering off`、`proxy_cache off`、`X-Accel-Buffering no`、足够的 `proxy_read_timeout` 和 HTTP/1.1。显式设置上传请求体限制与安全响应头。
+将 `/api/` 和 `/health/` 路由到 Web，其余所有路由使用 React history fallback。SSE 配置 `proxy_buffering off`、`proxy_cache off`、`X-Accel-Buffering no`、足够的 `proxy_read_timeout` 和 HTTP/1.1。显式设置上传请求体限制与安全响应头。
 
 - [ ] **步骤 5：运行容器冒烟测试**
 
@@ -158,7 +158,7 @@ git commit -m "chore: add observability and recovery operations"
 
 - [ ] **步骤 2：编写崩溃恢复 E2E**
 
-在数据库提交后、发布前重启 Dispatcher；在带 checkpoint 的图执行期间重启 Worker；投递同一 Celery 任务两次；在每个活动任务期间刷新 Vue；并临时停止 S3/Redis。验证恢复能力、失败有界，且不存在重复业务行。
+在数据库提交后、发布前重启 Dispatcher；在带 checkpoint 的图执行期间重启 Worker；投递同一 Celery 任务两次；在每个活动任务期间刷新 React；并临时停止 S3/Redis。验证恢复能力、失败有界，且不存在重复业务行。
 
 - [ ] **步骤 3：定义性能基线**
 

@@ -2,17 +2,17 @@
 
 > **面向智能体执行者：** 必须使用 `superpowers:subagent-driven-development`（推荐）或 `superpowers:executing-plans`，逐项执行本计划。步骤使用复选框（`- [ ]`）语法跟踪。
 
-**目标：** 实现基于简历、岗位描述和技能模板的文本模拟面试，包括会话、异步出题、幂等答题、并行评估、报告与 Vue 面试体验。
+**目标：** 实现基于简历、岗位描述和技能模板的文本模拟面试，包括会话、异步出题、幂等答题、并行评估、报告与 React 面试体验。
 
-**架构：** 会话 Service 管理生命周期，QuestionGraph 和 EvaluationGraph 分别作为版本化 Celery jobs 执行。答案同步短事务保存；完成会话与 Evaluation Outbox 原子提交；Vue 从 API 恢复状态并支持中断后继续。
+**架构：** 会话 Service 管理生命周期，QuestionGraph 和 EvaluationGraph 分别作为版本化 Celery jobs 执行。答案同步短事务保存；完成会话与 Evaluation Outbox 原子提交；React 从 API 恢复状态并支持中断后继续。
 
-**技术栈：** FastAPI、SQLAlchemy async、Celery、LangGraph、Pydantic structured output、Vue 3、Pinia、Element Plus、Markdown renderer、Vitest、Playwright。
+**技术栈：** FastAPI、SQLAlchemy async、Celery、LangGraph、Pydantic structured output、React 18、React hooks and Context、Recharts、react-markdown、Tailwind CSS、lucide-react、Vitest、Playwright。
 
 **总计划：** [Python 简历分析与模拟面试平台](./2026-07-16-python-resume-interview-platform-zh-CN.md)
 
 **前置依赖：** 完成 Tasks 1-17。
 
-**产出：** Interview domain API、question/evaluation workflows、answer/report APIs、Vue interview room 和完整 E2E。
+**产出：** Interview domain API、question/evaluation workflows、answer/report APIs、React interview room 和完整 E2E。
 
 ## 全局约束
 
@@ -20,7 +20,7 @@
 
 ---
 
-### 任务 18：实现面试会话生命周期与 Vue 配置向导
+### 任务 18：实现面试会话生命周期与 React 配置向导
 
 **文件：**
 - 新建： `python-backend/src/interview_guide/modules/interview/schemas.py`
@@ -30,14 +30,14 @@
 - 新建： `frontend/src/modules/interview/api.ts`
 - 新建： `frontend/src/modules/interview/store.ts`
 - 新建： `frontend/src/modules/interview/types.ts`
-- 新建： `frontend/src/views/InterviewListView.vue`
-- 新建： `frontend/src/views/InterviewSetupView.vue`
-- 新建： `frontend/src/modules/interview/components/InterviewSetupWizard.vue`
-- 新建： `frontend/src/modules/interview/components/SkillSelector.vue`
-- 新建： `frontend/src/modules/interview/components/ResumeSelector.vue`
+- 新建： `frontend/src/pages/InterviewListPage.tsx`
+- 新建： `frontend/src/pages/InterviewSetupPage.tsx`
+- 新建： `frontend/src/modules/interview/components/InterviewSetupWizard.tsx`
+- 新建： `frontend/src/modules/interview/components/SkillSelector.tsx`
+- 新建： `frontend/src/modules/interview/components/ResumeSelector.tsx`
 - 新建： `frontend/src/modules/interview/__tests__/setup.spec.ts`
 - 修改： `python-backend/src/interview_guide/api/router.py`
-- 修改： `frontend/src/router/index.ts`
+- 修改： `frontend/src/constants/routes.ts`
 
 **接口：**
 - 产出：Skill 列表/详情、JD 校验，以及面试会话创建/列表/详情/取消/删除。
@@ -47,7 +47,7 @@
 
 覆盖可用 Skill、简历所有权、JD 长度、问题数量限制、随 Job/Outbox 创建、分页列表、详情、取消、删除、非法状态返回 409，以及幂等创建键。
 
-- [ ] **步骤 2：编写失败的 Vue 配置测试**
+- [ ] **步骤 2：编写失败的 React 配置测试**
 
 测试简历/Skill 选择、JD 输入、问题数量、校验、提交、202 进度导航和服务端冲突展示。
 
@@ -55,15 +55,15 @@
 
 状态为 `PREPARING`、`READY`、`IN_PROGRESS`、`EVALUATING`、`COMPLETED`、`FAILED`、`CANCELLED`。创建事务对简历分析版本、JD 哈希、Skill 版本和请求数量生成快照，并创建 QuestionJob + Outbox。
 
-- [ ] **步骤 4：实现 Vue 配置向导**
+- [ ] **步骤 4：实现 React 配置向导**
 
-使用生成的类型和服务端提供的 Skill 元数据。导航期间表单草稿状态可以保存在 Pinia 中，但已创建会话的状态始终从 API 重新加载。
+使用生成的类型和服务端提供的 Skill 元数据。导航期间表单草稿状态可以保存在 React hooks and Context 中，但已创建会话的状态始终从 API 重新加载。
 
 - [ ] **步骤 5：验证会话基础**
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_interview_sessions.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/interview
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/interview
 ```
 
 预期：通过。
@@ -71,7 +71,7 @@ cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit
 - [ ] **步骤 6：提交会话生命周期**
 
 ```bash
-git add python-backend/src/interview_guide/modules/interview python-backend/tests/api/test_interview_sessions.py frontend/src/modules/interview frontend/src/views/InterviewListView.vue frontend/src/views/InterviewSetupView.vue frontend/src/router frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/interview python-backend/tests/api/test_interview_sessions.py frontend/src/modules/interview frontend/src/pages/InterviewListPage.tsx frontend/src/pages/InterviewSetupPage.tsx frontend/src/constants frontend/src/api/generated.ts
 git commit -m "feat: add mock interview sessions"
 ```
 
@@ -143,10 +143,10 @@ git commit -m "feat: add interview question generation"
 - 新建： `python-backend/src/interview_guide/resources/prompts/answer_evaluation_user.j2`
 - 新建： `python-backend/tests/api/test_interview_answers.py`
 - 新建： `python-backend/tests/integration/test_evaluation_graph.py`
-- 新建： `frontend/src/views/InterviewRoomView.vue`
-- 新建： `frontend/src/modules/interview/components/QuestionNavigator.vue`
-- 新建： `frontend/src/modules/interview/components/AnswerEditor.vue`
-- 新建： `frontend/src/modules/interview/components/InterviewProgress.vue`
+- 新建： `frontend/src/pages/InterviewRoomPage.tsx`
+- 新建： `frontend/src/modules/interview/components/QuestionNavigator.tsx`
+- 新建： `frontend/src/modules/interview/components/AnswerEditor.tsx`
+- 新建： `frontend/src/modules/interview/components/InterviewProgress.tsx`
 - 新建： `frontend/src/modules/interview/__tests__/room.spec.ts`
 - 修改： `python-backend/src/interview_guide/modules/interview/router.py`
 
@@ -185,7 +185,7 @@ class EvaluationReport(BaseModel):
 
 节点依次为 `load_answers`、`partition_batches`、并行 `evaluate_batch`、`aggregate`、`persist_report`、`mark_completed`。各评估节点不打开共享 AsyncSession；外部调用完成后在短事务中持久化。保存 Prompt、模型、Provider、rubric 和输入哈希。
 
-- [ ] **步骤 5：实现 Vue 面试房间**
+- [ ] **步骤 5：实现 React 面试房间**
 
 防抖后只通过幂等答案 API 自动保存；展示已保存/保存中/错误状态。重新加载时获取未完成会话和当前答案。只有服务端接受完成状态转换后才禁用编辑。
 
@@ -193,7 +193,7 @@ class EvaluationReport(BaseModel):
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_interview_answers.py tests/integration/test_evaluation_graph.py -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/interview
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/interview
 ```
 
 预期：通过。
@@ -201,7 +201,7 @@ cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit
 - [ ] **步骤 7：提交面试执行流程**
 
 ```bash
-git add python-backend/src/interview_guide/modules/interview python-backend/src/interview_guide/resources/prompts python-backend/tests frontend/src/modules/interview frontend/src/views/InterviewRoomView.vue frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/interview python-backend/src/interview_guide/resources/prompts python-backend/tests frontend/src/modules/interview frontend/src/pages/InterviewRoomPage.tsx frontend/src/api/generated.ts
 git commit -m "feat: add interview answers and evaluation"
 ```
 
@@ -217,10 +217,10 @@ git commit -m "feat: add interview answers and evaluation"
 - 新建： `python-backend/tests/evals/test_interview_scoring.py`
 - 新建： `python-backend/tests/evals/data/question_cases.json`
 - 新建： `python-backend/tests/evals/data/scoring_cases.json`
-- 新建： `frontend/src/views/InterviewReportView.vue`
-- 新建： `frontend/src/modules/interview/components/EvaluationProgress.vue`
-- 新建： `frontend/src/modules/interview/components/InterviewReport.vue`
-- 新建： `frontend/src/modules/interview/components/ScoreChart.vue`
+- 新建： `frontend/src/pages/InterviewReportPage.tsx`
+- 新建： `frontend/src/modules/interview/components/EvaluationProgress.tsx`
+- 新建： `frontend/src/modules/interview/components/InterviewReport.tsx`
+- 新建： `frontend/src/modules/interview/components/ScoreChart.tsx`
 - 新建： `frontend/src/modules/interview/__tests__/report.spec.ts`
 - 新建： `frontend/tests/e2e/text-interview.spec.ts`
 
@@ -236,11 +236,11 @@ git commit -m "feat: add interview answers and evaluation"
 
 问题 fixture 断言所需简历/JD 事实已体现、禁止的虚构事实不存在，且类别分配满足边界。评分 fixture 断言优秀、部分相关和无关答案的排序与分数区间；不比较精确措辞。
 
-- [ ] **步骤 3：编写失败的 Vue 与 Playwright 测试**
+- [ ] **步骤 3：编写失败的 React 与 Playwright 测试**
 
 Playwright 覆盖配置 -> 生成进度 -> 答案自动保存 -> 浏览器刷新 -> 完成 -> 评估进度 -> 报告 -> PDF。还要测试失败批次重试和未授权报告 URL。
 
-- [ ] **步骤 4：实现报告 API 与 Vue 报告页**
+- [ ] **步骤 4：实现报告 API 与 React 报告页**
 
 展示总分/分类分、逐答案证据、优势、改进项、建议和完整来源信息。图表接收规范化类型数据，并提供无障碍表格替代。
 
@@ -248,7 +248,7 @@ Playwright 覆盖配置 -> 生成进度 -> 答案自动保存 -> 浏览器刷新
 
 ```bash
 cd python-backend && uv run pytest tests/api/test_interview_reports.py tests/api/test_interview_answers.py tests/integration/test_evaluation_graph.py tests/evals -v
-cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit -- --run src/modules/interview && npx playwright test tests/e2e/text-interview.spec.ts
+cd ../frontend && pnpm run api:generate && pnpm run typecheck && pnpm run test:unit -- --run src/modules/interview && pnpm exec playwright test tests/e2e/text-interview.spec.ts
 ```
 
 预期：使用 Fake LLM/Embedding 时通过。
@@ -256,6 +256,6 @@ cd ../frontend && npm run api:generate && npm run typecheck && npm run test:unit
 - [ ] **步骤 6：提交报告与 E2E**
 
 ```bash
-git add python-backend/src/interview_guide/modules/interview python-backend/tests frontend/src/modules/interview frontend/src/views/InterviewReportView.vue frontend/tests/e2e/text-interview.spec.ts frontend/src/api/generated.ts
+git add python-backend/src/interview_guide/modules/interview python-backend/tests frontend/src/modules/interview frontend/src/pages/InterviewReportPage.tsx frontend/tests/e2e/text-interview.spec.ts frontend/src/api/generated.ts
 git commit -m "feat: complete text mock interview experience"
 ```
